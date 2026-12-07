@@ -2,17 +2,17 @@
 
 namespace
 {
-    // Público de Mestalla: anillo superior, anillo inferior, grada baja y laterales.
-    // Coinciden con las filas de asientos de stadium_background.png.
-    const Rectangle MESTALLA_CROWD_ZONES[] = {
+    // Público del Estadio del Turia: anillo superior, anillo inferior, grada baja y laterales.
+    // Coinciden con las filas de asientos de turia_background.png.
+    const Rectangle TURIA_CROWD_ZONES[] = {
         { 180.0f, 254.0f, 720.0f, 80.0f },   // Anillo superior
         { 150.0f, 356.0f, 780.0f, 128.0f },  // Anillo inferior
         { 0.0f, 506.0f, 1080.0f, 50.0f },    // Grada baja, junto al césped
         { 0.0f, 318.0f, 172.0f, 228.0f },    // Grada lateral izquierda
         { 908.0f, 318.0f, 172.0f, 228.0f }   // Grada lateral derecha
     };
-    // Afición valencianista: sobre todo blanco, negro y naranja
-    const Color MESTALLA_SHIRTS[] = {
+    // Afición local: sobre todo blanco, negro y naranja
+    const Color TURIA_SHIRTS[] = {
         { 245, 245, 245, 255 }, { 245, 245, 245, 255 }, { 245, 245, 245, 255 },
         { 35, 35, 40, 255 }, { 35, 35, 40, 255 },
         { 238, 110, 40, 255 }, { 238, 110, 40, 255 },
@@ -26,11 +26,11 @@ namespace
     const StadiumInfo STADIUMS[] = {
         { StadiumId::Classic, "CANCHA CLASICA", "El campo de siempre. A jugar!",
           { 92, 220, 126, 255 }, true, nullptr, nullptr },
-        { StadiumId::Mestalla, "MESTALLA", "El estadio del Valencia CF, desde 1923.",
+        { StadiumId::Turia, "ESTADIO DEL TURIA", "Gradas naranjas y ambiente mediterraneo.",
           { 238, 110, 40, 255 }, true,
-          "sprites/stadium_background.png", "sprites/grass.png",
-          MESTALLA_CROWD_ZONES, lengthOf(MESTALLA_CROWD_ZONES),
-          MESTALLA_SHIRTS, lengthOf(MESTALLA_SHIRTS) },
+          "sprites/turia_background.png", "sprites/turia_grass.png",
+          TURIA_CROWD_ZONES, lengthOf(TURIA_CROWD_ZONES),
+          TURIA_SHIRTS, lengthOf(TURIA_SHIRTS) },
         { StadiumId::Lunar, "ESTADIO LUNAR", "Partido espacial sobre la superficie lunar.",
           { 180, 195, 220, 255 }, true,
           "sprites/moon_background.png", "sprites/moon_ground.png" },

@@ -58,3 +58,4 @@ debian/headsoccer/
 debian/files
 debian/*.log
 debian/*.substvars
+vendor/raylib-*/

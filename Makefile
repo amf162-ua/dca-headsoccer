@@ -17,28 +17,29 @@ endif
 
 CXXFLAGS := -Wall -Wextra -Wno-unused-parameter -std=c++17 -MMD -MP
 
-# --- RUTAS DE LIBRERÍAS Y ENLAZADO ---
-# Se puede cambiar esta ruta si Raylib esta instalada en otro directorio.
-RAYLIB_LIB_DIR ?= vendor/lib
-INC_LOCAL := -isystem vendor/include
-LDFLAGS   := -L$(RAYLIB_LIB_DIR) -lraylib -lX11 -lm -lpthread -ldl -lrt
+# --- RAYLIB ---
+# Igual que CMake (cmake/Dependencies.cmake): si no está, se descarga y compila la versión 5.5.
+RAYLIB_VERSION ?= 5.5
+RAYLIB_DIR     ?= vendor/raylib-$(RAYLIB_VERSION)
+RAYLIB_SRC     := $(RAYLIB_DIR)/src
+RAYLIB_LIB     := $(RAYLIB_SRC)/libraylib.a
+
+INC_LOCAL := -isystem $(RAYLIB_SRC)
+LDFLAGS   := $(RAYLIB_LIB) -lX11 -lm -lpthread -ldl -lrt
 
 SRC_DIR   := src
 BUILD_DIR := build
 OBJ_DIR   := $(BUILD_DIR)/obj
 
-# El paquete usa su propia compilacion para fijar las rutas de /usr.
-# Asi no se reutiliza un ejecutable compilado para instalar en /usr/local.
+# Carpeta donde "make dist" deja el paquete .deb
 DIST_DIR := dist
-DEB_BUILD_DIR := $(abspath $(BUILD_DIR)/deb-build)
-DEB_ROOT := $(abspath $(BUILD_DIR)/deb-root)
 
 # ==========================================
 # RUTAS DE INSTALACIÓN (make install)
 # ==========================================
 # Siguen las convenciones GNU: se pueden cambiar desde la línea de comandos.
 #   make install                                       -> instala en /usr/local (necesita sudo)
-#   make install PREFIX=/usr DESTDIR=build/deb-root     -> instala dentro de una carpeta (para el .deb)
+#   make install PREFIX=/usr DESTDIR=/tmp/prueba        -> instala dentro de una carpeta, sin tocar el sistema
 # Las rutas coinciden con las de install() en CMakeLists.txt.
 APP_NAME := head-soccer-clash
 # Mismo nombre que el ejecutable de CMake y que Exec= del .desktop
@@ -54,19 +55,12 @@ ICONDIR ?= $(PREFIX)/share/icons/hicolor/scalable/apps
 
 # Ficheros que se instalan (los opcionales solo si existen en el repositorio)
 ASSETS_DIR   ?= assets
-PKG_SHARE    := packaging/debian/usr/share
-DESKTOP_FILE ?= $(PKG_SHARE)/applications/$(APP_NAME).desktop
-ICON_FILE    ?= $(PKG_SHARE)/icons/hicolor/scalable/apps/$(APP_NAME).svg
+DESKTOP_FILE ?= packaging/$(APP_NAME).desktop
+ICON_FILE    ?= packaging/$(APP_NAME).svg
 
 # ResourcesManager busca los recursos instalados en $(DATADIR)/assets.
 # OJO: la ruta queda fijada al compilar. Si cambias PREFIX, haz antes "make clean".
 CXXFLAGS += -DGAME_INSTALL_DATA_DIR='"$(DATADIR)"'
-
-# packaging/debian contiene ficheros del repositorio (.desktop, icono): no se puede
-# usar como DESTDIR, porque install los pisaría y uninstall los borraría.
-ifeq ($(abspath $(DESTDIR)),$(abspath packaging/debian))
-    $(error No uses DESTDIR=packaging/debian: usa una carpeta temporal, p. ej. DESTDIR=build/deb-root)
-endif
 
 # ==========================================
 # DETECCIÓN AUTOMÁTICA DE CÓDIGO (.cpp)
@@ -86,14 +80,20 @@ INC_FLAGS := $(addprefix -I,$(INC_DIRS)) $(INC_LOCAL)
 all: $(TARGET)
 
 # Regla de enlazado del ejecutable
-$(TARGET): $(OBJS)
+$(TARGET): $(OBJS) $(RAYLIB_LIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(OBJS) $(LDFLAGS) -o $@
 
 # Regla de compilación de objetos
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
+# "| $(RAYLIB_LIB)" obliga a tener raylib (y sus headers) antes de compilar, también con -jN
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(RAYLIB_LIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(INC_FLAGS) -c $< -o $@
+
+# Descarga y compila raylib solo si no existe todavía
+$(RAYLIB_LIB):
+	git clone --depth 1 --branch $(RAYLIB_VERSION) https://github.com/raysan5/raylib.git $(RAYLIB_DIR)
+	$(MAKE) -C $(RAYLIB_SRC) PLATFORM=PLATFORM_DESKTOP
 
 -include $(DEPS)
 
@@ -123,15 +123,13 @@ uninstall:
 	rm -f "$(DESTDIR)$(APPDIR)/$(APP_NAME).desktop"
 	rm -f "$(DESTDIR)$(ICONDIR)/$(APP_NAME).svg"
 
-# Genera el .deb sin instalar nada en el sistema.
-# Se reutiliza install sobre una carpeta temporal, nunca sobre packaging/debian.
+# Genera el .deb con el empaquetado Debian del repositorio (carpeta debian/),
+# igual que la GitHub Action build-deb.yml. No instala nada en el sistema.
+# dpkg-buildpackage deja los ficheros en la carpeta padre, así que los movemos a dist/.
 dist:
-	rm -rf "$(DEB_ROOT)"
-	$(MAKE) install PREFIX=/usr DESTDIR="$(DEB_ROOT)" \
-		BUILD_DIR="$(DEB_BUILD_DIR)" TARGET="$(DEB_BUILD_DIR)/bin/game"
-	install -Dm644 packaging/debian/DEBIAN/control "$(DEB_ROOT)/DEBIAN/control"
+	dpkg-buildpackage -us -uc -b
 	mkdir -p "$(DIST_DIR)"
-	dpkg-deb --build --root-owner-group "$(DEB_ROOT)" "$(DIST_DIR)/"
+	mv ../headsoccer_*.deb ../headsoccer_*.buildinfo ../headsoccer_*.changes "$(DIST_DIR)/"
 
 info:
 	@echo "Ficheros .cpp detectados:"

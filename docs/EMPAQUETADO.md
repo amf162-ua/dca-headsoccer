@@ -1,53 +1,80 @@
 # Crear el paquete Debian
 
-Desde la raiz del repositorio, con `g++`, Make, Raylib y `dpkg-deb` disponibles:
+El paquete se genera con el empaquetado Debian estándar de la carpeta `debian/`
+(`control`, `rules`, `changelog`, `copyright`). Internamente compila el juego con
+CMake, que descarga Raylib 5.5, y lo instala en una carpeta temporal.
+
+## Requisitos
+
+```bash
+sudo apt install build-essential debhelper dpkg-dev fakeroot cmake ninja-build git \
+  libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev
+```
+
+## Generar el paquete
+
+Desde la raíz del repositorio:
 
 ```bash
 make dist
 ```
 
-El resultado queda en `dist/head-soccer-clash_1.0.0_amd64.deb`. El nombre se
-obtiene del archivo `packaging/debian/DEBIAN/control`.
+La regla `dist` llama a `dpkg-buildpackage -us -uc -b` y mueve el resultado a
+`dist/`:
 
-Si Raylib esta instalada en otra carpeta, indica donde esta su biblioteca:
+- `dist/headsoccer_1.0.0-1_amd64.deb`: el paquete instalable.
+- `.buildinfo` y `.changes`: información de la compilación.
 
-```bash
-make dist RAYLIB_LIB_DIR=/usr/local/lib
-```
+La versión del paquete se toma de `debian/changelog`. No se instala nada en el
+sistema durante la generación.
 
-La regla compila en `build/deb-build` y utiliza `make install` con una carpeta
-temporal, `build/deb-root`. No instala archivos en el sistema. Dentro del paquete,
-el ejecutable queda en `/usr/bin/game` y los recursos en
-`/usr/share/head-soccer-clash/assets`. Tambien incluye el icono y el lanzador.
-
-La compilacion del paquete esta separada de la normal porque sus rutas de
-instalacion son distintas. Se puede ejecutar con `make -j8 dist`; las reglas
-`install` y `uninstall` siguen disponibles por separado.
-
-Para revisar el paquete antes de instalarlo:
+## Revisar, instalar y desinstalar
 
 ```bash
-dpkg-deb --info dist/head-soccer-clash_1.0.0_amd64.deb
-dpkg-deb --contents dist/head-soccer-clash_1.0.0_amd64.deb
+dpkg-deb --info dist/headsoccer_1.0.0-1_amd64.deb
+dpkg-deb --contents dist/headsoccer_1.0.0-1_amd64.deb
+sudo apt install ./dist/headsoccer_1.0.0-1_amd64.deb
+game
+sudo apt remove headsoccer
 ```
 
-El paquete declara las bibliotecas de ejecucion de X11, OpenGL, C y C++. No depende de
-un paquete de Raylib porque se enlaza con su biblioteca estatica.
+Dentro del paquete:
 
-La opcion `--root-owner-group` permite crear el paquete sin usar `sudo`.
-Referencia: [manual de dpkg-deb](https://manpages.debian.org/bookworm/dpkg/dpkg-deb.1.en.html).
+| Contenido | Ruta |
+|---|---|
+| Ejecutable | `/usr/bin/game` |
+| Recursos (sprites y fuentes) | `/usr/share/head-soccer-clash/assets` |
+| Lanzador del menú | `/usr/share/applications/head-soccer-clash.desktop` |
+| Icono | `/usr/share/icons/hicolor/scalable/apps/head-soccer-clash.svg` |
 
-## Generación automática del launcher en GitHub Actions
+Las dependencias de ejecución (X11, OpenGL, C y C++) se calculan automáticamente
+con `dh_shlibdeps`. No se depende de un paquete de Raylib porque se enlaza de forma
+estática.
 
-El workflow `Build desktop launcher` se ejecuta en cada `push` a `main`,
-incluidos los merges de ramas, y también se puede lanzar manualmente desde
-**Actions**. Copia el archivo `.desktop` y el icono SVG a un artefacto
-descargable durante 30 días. No compila ni empaqueta el juego como `.deb`.
+## Generación automática en GitHub Actions
 
-Para descargarlo, abre la ejecución correcta en **Actions** y selecciona el
-artefacto `head-soccer-clash-desktop-<commit>`.
+El workflow `.github/workflows/build-deb.yml` se ejecuta en cada `push` y en cada
+pull request a `main`:
 
-El artefacto contiene el launcher y el icono, no el ejecutable del juego. Para
-que el launcher aparezca en el menú, el juego debe estar instalado y disponible
-como `game` en el `PATH`, y el `.desktop` y el icono deben copiarse a las
-ubicaciones de aplicaciones e iconos del sistema o del usuario.
+1. Compila con CMake y ejecuta los tests con CTest.
+2. Genera el `.deb` con `dpkg-buildpackage`.
+3. Lo instala con `apt` en la máquina de GitHub para comprobar que funciona.
+4. Lo sube como artefacto descargable.
+5. En `main`, crea o actualiza la release `vX.Y.Z` según la versión de
+   `debian/changelog` y adjunta el `.deb`.
+
+Para publicar una versión nueva basta con añadir una entrada en `debian/changelog`
+con la nueva versión e integrarla en `main`.
+
+## Instalar sin empaquetar
+
+El Makefile también permite instalar directamente, sin crear un paquete:
+
+```bash
+make install PREFIX=/usr/local       # necesita sudo
+make install PREFIX=/usr DESTDIR=/tmp/prueba   # en una carpeta, para revisar
+make uninstall PREFIX=/usr/local
+```
+
+La ruta de los recursos queda fijada al compilar, así que conviene hacer
+`make clean` si se cambia `PREFIX`.

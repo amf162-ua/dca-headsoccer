@@ -1,9 +1,18 @@
 # Compilar y ejecutar el juego
 
-Estas instrucciones son para Linux. Hace falta tener `g++` con soporte para C++17 y Raylib instalados.
+Estas instrucciones son para Linux. Hace falta `g++` con soporte para C++17, `git`
+y las cabeceras de desarrollo de X11 y OpenGL:
 
-Abre una terminal en la raíz del repositorio. CMake usa las cabeceras de
-`vendor/include` y espera la biblioteca de Linux en `vendor/lib/libraylib.a`:
+```bash
+sudo apt install build-essential git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev
+```
+
+No hace falta instalar Raylib: tanto CMake como Make descargan y compilan
+Raylib 5.5 automáticamente la primera vez.
+
+## Con CMake
+
+Desde la raíz del repositorio (CMake descarga Raylib con `FetchContent`):
 
 ```bash
 cmake -S . -B build
@@ -16,29 +25,19 @@ El ejecutable queda en `build/bin/game`. CMake también instala el juego, la fue
 cmake --install build
 ```
 
-Para una compilación directa con Make:
+## Con Make
 
 ```bash
-make
+make -j8
 ./bin/game
 ```
 
-Si Raylib está instalada en `/usr/local/lib`, puedes indicar esa ruta a CMake:
-
-```bash
-cmake -S . -B build -DRAYLIB_LIBRARY=/usr/local/lib/libraylib.a
-cmake --build build
-```
-
-Con Make, la opción equivalente es:
-
-```bash
-make RAYLIB_LIB_DIR=/usr/local/lib
-```
+La primera vez, `make` clona Raylib 5.5 en `vendor/raylib-5.5/` (ignorada por
+git) y compila `libraylib.a`. Las siguientes compilaciones lo reutilizan.
+Otras reglas: `make clean`, `make install`, `make uninstall` y `make dist`.
 
 Para Windows, consulta [COMPILACION_WINDOWS.md](./COMPILACION_WINDOWS.md).
-La generación del `.deb` con `make dist` se explica en
-[EMPAQUETADO.md](./EMPAQUETADO.md).
+La generación del `.deb` se explica en [EMPAQUETADO.md](./EMPAQUETADO.md).
 
 Pulsa **Enter** para empezar una partida y cierra la ventana para salir.
 

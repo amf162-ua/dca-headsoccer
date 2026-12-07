@@ -1,55 +1,68 @@
 # Compilar en Windows con CMake
 
-Hace falta CMake, un compilador de C++17 y la biblioteca estatica de Raylib
-para ese compilador. La `libraylib.a` de Linux no sirve para Windows.
-Las cabeceras y la biblioteca deben ser de la misma version de Raylib.
+El proyecto usa CMake para descargar Raylib automaticamente mediante
+`FetchContent`. La primera configuracion necesita conexion a Internet para
+clonar Raylib 5.5 en la carpeta de compilacion; no hay que preparar una copia
+local de Raylib antes de ejecutar CMake.
 
-Los ejemplos usan las cabeceras de `vendor/include`. Si las cabeceras de tu
-Raylib estan en otra carpeta, añade `-DRAYLIB_INCLUDE_DIR=C:/raylib/include`
-al primer comando.
+## Requisitos
+
+Hace falta tener instalados:
+
+- CMake 3.16 o posterior.
+- Git, para que `FetchContent` pueda descargar Raylib.
+- Un compilador C++17 para Windows: MinGW-w64 o Visual Studio 2022.
+
+Las cabeceras y la biblioteca de Raylib se compilan durante la configuracion
+con el mismo compilador que se usara para el juego.
 
 ## MinGW-w64
 
-Abre una terminal con MinGW-w64 y `mingw32-make` en el PATH. Desde la raiz:
+Abre una terminal donde `cmake` y `mingw32-make` esten disponibles. Desde la
+raiz del repositorio ejecuta:
 
 ```bash
-cmake -S . -B build-mingw -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release -DRAYLIB_LIBRARY=C:/raylib/lib/libraylib.a
+cmake -S . -B build-mingw -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build-mingw --parallel 4
 ```
 
-El ejecutable queda en `build-mingw/bin/game.exe`.
-CMake enlaza estaticamente el runtime de MinGW, por lo que no hace falta copiar
-`libgcc`, `libstdc++` ni `libwinpthread` junto al ejecutable.
+El ejecutable queda en `build-mingw/bin/game.exe`. CMake copia la carpeta
+`assets` junto al ejecutable. El runtime de MinGW se enlaza estaticamente para
+que no sea necesario distribuir `libgcc`, `libstdc++` ni `libwinpthread`.
+
+Para empezar de nuevo, borra solamente la carpeta de compilacion y repite los
+comandos:
+
+```bash
+rm -rf build-mingw
+```
 
 ## Visual Studio (MSVC)
 
-Instala la carga de trabajo de desarrollo de escritorio con C++ y abre
-Developer PowerShell de Visual Studio 2022. Usa la biblioteca `raylib.lib`
-compilada para MSVC de 64 bits:
+Instala la carga de trabajo **Desarrollo para el escritorio con C++**, abre un
+Developer PowerShell de Visual Studio 2022 y ejecuta:
 
 ```powershell
-cmake -S . -B build-msvc -G "Visual Studio 17 2022" -A x64 -DRAYLIB_LIBRARY=C:/raylib/lib/raylib.lib
+cmake -S . -B build-msvc -G "Visual Studio 17 2022" -A x64
 cmake --build build-msvc --config Release --parallel 4
 ```
 
-El ejecutable queda en `build-msvc/bin/Release/game.exe`.
+El ejecutable queda en `build-msvc/bin/Release/game.exe`. CMake descargara y
+compilara Raylib para MSVC durante la primera configuracion.
 
-La biblioteca debe coincidir con la arquitectura y el runtime de MSVC de la
-compilacion. No mezcles una biblioteca de MinGW con MSVC ni al contrario.
+## Comprobacion realizada
 
-## Recursos y opciones de compilacion
+El 7 de diciembre de 2026 se comprobaron las dos plataformas desde WSL:
 
-CMake copia `assets` junto al ejecutable. Conserva esa carpeta al mover el
-juego. Si se proporciona una version dinamica de Raylib, su DLL debe estar en
-el PATH o junto al `.exe`; los ejemplos anteriores usan la version estatica.
+| Plataforma | Comando | Resultado |
+|---|---|---|
+| Linux | `cmake -S . -B build-linux -DCMAKE_BUILD_TYPE=Release` y `cmake --build build-linux --parallel 8` | Ejecutable ELF generado correctamente |
+| Windows (MinGW) | `cmake -S . -B build-mingw -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release` y `cmake --build build-mingw --parallel 8` | `game.exe` PE32+ generado correctamente |
+| Windows (MinGW) | Ejecucion del `game.exe` en Windows | Ventana iniciada y cerrada correctamente |
 
-CMake detecta Windows con `WIN32` y enlaza las bibliotecas de Windows en lugar
-de X11 y las bibliotecas de Linux. Para MSVC usa `/W4` y `/utf-8`; para MinGW,
-las opciones de GCC. La configuracion de Emscripten se mantiene por separado.
+La captura muestra una partida en ejecucion con los dos jugadores, el marcador,
+la pelota y el power-up:
 
-Usa carpetas de compilacion distintas para cada compilador. Las carpetas
-`build-mingw` y `build-msvc` se pueden borrar para empezar de nuevo.
+![Juego funcionando en Windows](./evidencia-cmake-windows.png)
 
-Referencias: [Raylib en Windows](https://github.com/raysan5/raylib/wiki/Working-on-Windows),
-[WIN32 en CMake](https://cmake.org/cmake/help/latest/variable/WIN32.html) y
-[MSVC en CMake](https://cmake.org/cmake/help/latest/variable/MSVC.html).
+La configuracion de Emscripten se mantiene separada de estas instrucciones.

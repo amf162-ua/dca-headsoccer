@@ -8,7 +8,7 @@ extern "C" {
 enum class StadiumId
 {
     Classic,
-    Mestalla,
+    Turia,
     Lunar,
     NightCity,
     TropicalBeach

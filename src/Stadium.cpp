@@ -47,7 +47,10 @@ namespace
           TURIA_SHIRTS, lengthOf(TURIA_SHIRTS) },
         { StadiumId::Lunar, "ESTADIO LUNAR", "Partido espacial sobre la superficie lunar.",
           { 180, 195, 220, 255 }, true,
-          "sprites/moon_background.png", "sprites/moon_ground.png" },
+          "sprites/moon_background.png", "sprites/moon_ground.png",
+          nullptr, 0, nullptr, 0,                                  // Sin público
+          "sprites/crowd_base.png", "sprites/crowd_shirt.png",     // (no se usan sin público)
+          false, true },                                           // Suelo normal, cielo oscuro: marcador en blanco
         { StadiumId::Polar, "ESTADIO POLAR", "Pista de hielo: cuidado, que se patina!",
           { 120, 210, 245, 255 }, true,
           "sprites/ice_background.png", "sprites/ice_ground.png",

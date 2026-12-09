@@ -13,7 +13,6 @@ class Crowd
 {
     public:
         Crowd() = default;
-        ~Crowd();
 
         Crowd(const Crowd&) = delete;            // Tiene texturas propias: no se copia
         Crowd& operator=(const Crowd&) = delete;

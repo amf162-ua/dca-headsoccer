@@ -1,5 +1,6 @@
 #include <StateMachine.hpp>
 #include <MenuState.hpp>
+#include <ResourcesManager.hpp>
 #include <memory>
 #include <chrono>
 extern "C" {
@@ -31,6 +32,8 @@ int main()
         }
     }
 
+    // Liberamos todas las texturas y fuentes de la caché mientras la ventana sigue abierta
+    ResourcesManager::instance().unloadAll();
     CloseWindow();
     return 0;
 }

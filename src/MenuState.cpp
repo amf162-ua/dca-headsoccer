@@ -38,18 +38,6 @@ MenuState::MenuState()
 {
 }
 
-MenuState::~MenuState()
-{
-    for (Texture2D texture : previewBackgrounds)
-    {
-        ResourcesManager::UnloadTexture(texture);
-    }
-    for (Texture2D texture : previewGrass)
-    {
-        ResourcesManager::UnloadTexture(texture);
-    }
-}
-
 void MenuState::init()
 {
     // Cargamos una vez las miniaturas de los estadios que tienen sprites propios
@@ -60,11 +48,11 @@ void MenuState::init()
         const StadiumInfo& stadium = Stadiums::at(mapIndex);
         if (stadium.backgroundSprite != nullptr)
         {
-            previewBackgrounds[mapIndex] = ResourcesManager::LoadTexture(stadium.backgroundSprite);
+            previewBackgrounds[mapIndex] = ResourcesManager::instance().getTexture(stadium.backgroundSprite);
         }
         if (stadium.grassSprite != nullptr)
         {
-            previewGrass[mapIndex] = ResourcesManager::LoadTexture(stadium.grassSprite);
+            previewGrass[mapIndex] = ResourcesManager::instance().getTexture(stadium.grassSprite);
         }
     }
 }

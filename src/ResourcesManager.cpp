@@ -46,8 +46,31 @@ namespace
     }
 }
 
-Font ResourcesManager::LoadFont(const std::string& fontFile)
+ResourcesManager& ResourcesManager::instance()
 {
+    // Variable static local: se crea una sola vez, la primera vez que se llama (singleton de Meyers).
+    static ResourcesManager manager;
+    return manager;
+}
+
+ResourcesManager::~ResourcesManager()
+{
+    // Si llegamos aqui la ventana ya esta cerrada y raylib no puede liberar nada en la GPU,
+    // por eso solo vaciamos los mapas. Lo correcto es haber llamado antes a unloadAll().
+    textures.clear();
+    fonts.clear();
+}
+
+const Font& ResourcesManager::getFont(const std::string& fontFile)
+{
+    // Si ya la tenemos en caché, no tocamos el disco
+    auto cached = fonts.find(fontFile);
+    if (cached != fonts.end())
+    {
+        return cached->second;
+    }
+
+    // Primera vez que se pide: la buscamos, la cargamos y la guardamos
     const std::string resolvedPath = resolveAssetPath(fontFile, "la fuente");
     Font font = ::LoadFont(resolvedPath.c_str());
     if (!IsFontValid(font))
@@ -55,19 +78,18 @@ Font ResourcesManager::LoadFont(const std::string& fontFile)
         throw std::runtime_error("Raylib no pudo cargar la fuente: " + resolvedPath);
     }
 
-    return font;
+    return fonts.emplace(fontFile, font).first->second;
 }
 
-void ResourcesManager::UnloadFont(Font font)
+const Texture2D& ResourcesManager::getTexture(const std::string& textureFile)
 {
-    if (IsFontValid(font))
+    // Mismo funcionamiento que getFont
+    auto cached = textures.find(textureFile);
+    if (cached != textures.end())
     {
-        ::UnloadFont(font);
+        return cached->second;
     }
-}
 
-Texture2D ResourcesManager::LoadTexture(const std::string& textureFile)
-{
     const std::string resolvedPath = resolveAssetPath(textureFile, "la textura");
     Texture2D texture = ::LoadTexture(resolvedPath.c_str());
     if (!IsTextureValid(texture))
@@ -75,28 +97,46 @@ Texture2D ResourcesManager::LoadTexture(const std::string& textureFile)
         throw std::runtime_error("Raylib no pudo cargar la textura: " + resolvedPath);
     }
 
-    return texture;
+    return textures.emplace(textureFile, texture).first->second;
 }
 
-Texture2D ResourcesManager::LoadPlayerTexture(int playerNumber)
+const Texture2D& ResourcesManager::getPlayerTexture(int playerNumber)
 {
-    // Reutilizamos la busqueda de rutas y las comprobaciones de LoadTexture.
+    // Reutilizamos getTexture, asi el sprite del jugador tambien pasa por la caché
     if (playerNumber == 1)
     {
-        return LoadTexture("sprites/player_1.png");
+        return getTexture("sprites/player_1.png");
     }
     if (playerNumber == 2)
     {
-        return LoadTexture("sprites/player_2.png");
+        return getTexture("sprites/player_2.png");
     }
 
     throw std::invalid_argument("El numero de jugador debe ser 1 o 2");
 }
 
-void ResourcesManager::UnloadTexture(Texture2D texture)
+bool ResourcesManager::isTextureCached(const std::string& textureFile) const
 {
-    if (IsTextureValid(texture))
+    return textures.find(textureFile) != textures.end();
+}
+
+void ResourcesManager::unloadAll()
+{
+    // Liberamos de la GPU todo lo que hay en la caché y la dejamos vacia
+    for (auto& [path, texture] : textures)
     {
-        ::UnloadTexture(texture);
+        if (IsTextureValid(texture))
+        {
+            ::UnloadTexture(texture);
+        }
     }
+    for (auto& [path, font] : fonts)
+    {
+        if (IsFontValid(font))
+        {
+            ::UnloadFont(font);
+        }
+    }
+    textures.clear();
+    fonts.clear();
 }

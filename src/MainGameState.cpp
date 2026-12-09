@@ -60,17 +60,6 @@ MainGameState::MainGameState(StadiumId stadium)
 {
 }
 
-MainGameState::~MainGameState()
-{
-    ResourcesManager::UnloadTexture(this->player1.texture);
-    ResourcesManager::UnloadTexture(this->player2.texture);
-    ResourcesManager::UnloadFont(this->hudFont);
-    ResourcesManager::UnloadTexture(this->goalNetTexture);
-    ResourcesManager::UnloadTexture(this->goalCrossbarTexture);
-    ResourcesManager::UnloadTexture(this->stadiumTexture);
-    ResourcesManager::UnloadTexture(this->grassTexture);
-}
-
 // Método privado para colocar jugadores y pelota en posición de saque
 void MainGameState::resetPositions()
 {
@@ -103,21 +92,21 @@ void MainGameState::resetPositions()
 void MainGameState::init()
 {
     // Las texturas se cargan una vez al empezar la partida, no cada fotograma.
-    this->player1.texture = ResourcesManager::LoadPlayerTexture(1);
-    this->player2.texture = ResourcesManager::LoadPlayerTexture(2);
-    this->hudFont = ResourcesManager::LoadFont("fonts/DejaVuSans.ttf");
-    this->goalNetTexture = ResourcesManager::LoadTexture("sprites/goal_net.png");
-    this->goalCrossbarTexture = ResourcesManager::LoadTexture("sprites/goal_crossbar.png");
+    this->player1.texture = ResourcesManager::instance().getPlayerTexture(1);
+    this->player2.texture = ResourcesManager::instance().getPlayerTexture(2);
+    this->hudFont = ResourcesManager::instance().getFont("fonts/DejaVuSans.ttf");
+    this->goalNetTexture = ResourcesManager::instance().getTexture("sprites/goal_net.png");
+    this->goalCrossbarTexture = ResourcesManager::instance().getTexture("sprites/goal_crossbar.png");
 
     // Sprites del estadio elegido (los estadios sin sprites usan el dibujo clásico)
     const StadiumInfo& stadiumInfo = Stadiums::get(this->stadium);
     if (stadiumInfo.backgroundSprite != nullptr)
     {
-        this->stadiumTexture = ResourcesManager::LoadTexture(stadiumInfo.backgroundSprite);
+        this->stadiumTexture = ResourcesManager::instance().getTexture(stadiumInfo.backgroundSprite);
     }
     if (stadiumInfo.grassSprite != nullptr)
     {
-        this->grassTexture = ResourcesManager::LoadTexture(stadiumInfo.grassSprite);
+        this->grassTexture = ResourcesManager::instance().getTexture(stadiumInfo.grassSprite);
     }
     this->crowd.init(stadiumInfo.crowdZones, stadiumInfo.crowdZoneCount,
                      stadiumInfo.crowdShirts, stadiumInfo.crowdShirtCount);

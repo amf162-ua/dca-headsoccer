@@ -20,7 +20,6 @@ class MenuState : public GameState
 
     public:
         MenuState();
-        ~MenuState() override;
 
         void init() override;
         void handleInput() override;

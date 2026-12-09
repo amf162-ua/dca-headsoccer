@@ -37,15 +37,20 @@ int main()
     SetConfigFlags(FLAG_WINDOW_HIDDEN);
     InitWindow(160, 160, "Prueba de texturas");
 
-    Texture2D player1 = ResourcesManager::LoadPlayerTexture(1);
-    Texture2D player2 = ResourcesManager::LoadPlayerTexture(2);
+    ResourcesManager& resources = ResourcesManager::instance();
+
+    // Singleton: dos llamadas a instance() tienen que dar el mismo objeto
+    assert(&resources == &ResourcesManager::instance());
+
+    Texture2D player1 = resources.getPlayerTexture(1);
+    Texture2D player2 = resources.getPlayerTexture(2);
     checkPlayerTexture(player1);
     checkPlayerTexture(player2);
 
     bool rejectedInvalidPlayer = false;
     try
     {
-        ResourcesManager::LoadPlayerTexture(3);
+        resources.getPlayerTexture(3);
     }
     catch (const std::invalid_argument&)
     {
@@ -53,8 +58,16 @@ int main()
     }
     assert(rejectedInvalidPlayer);
 
-    ResourcesManager::UnloadTexture(player1);
-    ResourcesManager::UnloadTexture(player2);
+    // Caché: pedir otra vez la misma textura no la vuelve a leer del disco,
+    // devuelve la misma (mismo id de GPU y misma direccion en el mapa)
+    assert(resources.isTextureCached("sprites/player_1.png"));
+    const Texture2D& again = resources.getPlayerTexture(1);
+    assert(again.id == player1.id);
+    assert(&again == &resources.getTexture("sprites/player_1.png"));
+
+    // unloadAll() libera todo y vacia la caché
+    resources.unloadAll();
+    assert(!resources.isTextureCached("sprites/player_1.png"));
     CloseWindow();
     std::cout << "Pruebas de texturas superadas." << std::endl;
     return 0;

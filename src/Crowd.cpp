@@ -44,12 +44,6 @@ namespace
     }
 }
 
-Crowd::~Crowd()
-{
-    ResourcesManager::UnloadTexture(baseTexture);
-    ResourcesManager::UnloadTexture(shirtTexture);
-}
-
 void Crowd::init(const Rectangle* zones, int zoneCount, const Color* shirtColors, int colorCount)
 {
     spectators.clear();
@@ -58,8 +52,8 @@ void Crowd::init(const Rectangle* zones, int zoneCount, const Color* shirtColors
         return;
     }
 
-    baseTexture = ResourcesManager::LoadTexture("sprites/crowd_base.png");
-    shirtTexture = ResourcesManager::LoadTexture("sprites/crowd_shirt.png");
+    baseTexture = ResourcesManager::instance().getTexture("sprites/crowd_base.png");
+    shirtTexture = ResourcesManager::instance().getTexture("sprites/crowd_shirt.png");
 
     // Generador propio con semilla fija: el público aparece siempre igual
     // y no altera el rand() global que pueda usar el resto del juego.

@@ -6,11 +6,12 @@ para el proyecto:
 - `assets/sprites/player_1.png`: jugador rojo mirando a la derecha.
 - `assets/sprites/player_2.png`: jugador azul mirando a la izquierda.
 
-`ResourcesManager::LoadPlayerTexture` elige la imagen de cada jugador y utiliza
-la misma carga de texturas que los estadios y las porterias.
+`ResourcesManager::instance().getPlayerTexture` elige la imagen de cada jugador y utiliza
+la misma caché de texturas que los estadios y las porterias.
 
 `MainGameState` carga los sprites al iniciar la partida, los dibuja sobre el
-rectangulo del cuerpo y los libera al salir. Las cajas de colision, los controles
+rectangulo del cuerpo. Se liberan al cerrar el juego con
+`ResourcesManager::instance().unloadAll()`. Las cajas de colision, los controles
 y el pie de la patada mantienen su funcionamiento. F1 permite ver las cajas.
 
 ## Probar la carga

@@ -102,7 +102,6 @@ class MainGameState : public GameState
 
     public:
         explicit MainGameState(StadiumId stadium = StadiumId::Classic);
-        ~MainGameState() override;
 
         void init() override;
         void handleInput() override;

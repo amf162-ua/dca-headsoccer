@@ -72,6 +72,8 @@ class MainGameState : public GameState
         Texture2D stadiumTexture{};      // Fondo del estadio (vacía si el estadio no tiene sprite)
         Texture2D grassTexture{};        // Césped (vacía si el estadio no tiene sprite)
         Crowd crowd;                     // Público animado de las gradas (si el estadio lo tiene)
+        bool icyGround = false;          // true si el estadio tiene suelo de hielo (los jugadores patinan)
+        bool darkSky = false;            // true si el cielo es oscuro (marcador en blanco)
 
         float goalBannerTimer;       // Temporizador para el cartel de gol
         std::string goalBannerText;  // Texto a mostrar ("¡GOL DEL JUGADOR 1!", etc.)
@@ -89,6 +91,7 @@ class MainGameState : public GameState
         void renderPauseMenu();
 
         void resetPositions();
+        void moveHorizontally(Vector2& velocity, int direction); // Aplica la tecla pulsada (con hielo, patinando)
         void keepPlayerInField(Player& player);                                // Suelo y limites de pantalla
         Collision::Contact collideBallWith(Body& circle, Body& other, float restitution);
         void updateKickTimers(Player& player, float deltaTime);

@@ -3,6 +3,7 @@
 #include <StateMachine.hpp>
 #include <iostream>
 #include <cmath>
+#include <algorithm>
 #include <raylib.h>
 
 #include "debug/DebugDraw.hpp"
@@ -21,6 +22,10 @@ namespace
     const float PLAYER_HEIGHT = PhysicsGeometry::playerHeight;
     const float PLAYER_SPEED = 300.0f;  // Antes 5 px/frame
     const float JUMP_SPEED = -420.0f;   // Antes -7 px/frame
+
+    // Suelo de hielo (Estadio Polar): la velocidad maxima es la misma, pero se tarda en llegar y en frenar
+    const float ICE_ACCELERATION = 900.0f; // px/s^2 al pulsar: llega a PLAYER_SPEED en ~0.33s
+    const float ICE_FRICTION = 380.0f;     // px/s^2 al soltar: patina ~120 px antes de pararse
 
     const float BALL_RADIUS = PhysicsGeometry::ballRadius;
     const float BALL_FRICTION = 120.0f;   // Antes 2 px/frame por segundo
@@ -109,7 +114,10 @@ void MainGameState::init()
         this->grassTexture = ResourcesManager::instance().getTexture(stadiumInfo.grassSprite);
     }
     this->crowd.init(stadiumInfo.crowdZones, stadiumInfo.crowdZoneCount,
-                     stadiumInfo.crowdShirts, stadiumInfo.crowdShirtCount);
+                     stadiumInfo.crowdShirts, stadiumInfo.crowdShirtCount,
+                     stadiumInfo.crowdBaseSprite, stadiumInfo.crowdShirtSprite);
+    this->icyGround = stadiumInfo.icyGround;
+    this->darkSky = stadiumInfo.darkSky;
 
     // Reseteamos el marcador
     this->scoreP1 = 0;
@@ -197,18 +205,16 @@ void MainGameState::handleInput()
     }
 
     // Player 1
+    int direction1 = 0; // -1 izquierda, 1 derecha, 0 quieto
     if (IsKeyDown(KEY_A))
     {
-        vel1.x = -PLAYER_SPEED;
+        direction1 = -1;
     }
     else if (IsKeyDown(KEY_D))
     {
-        vel1.x = PLAYER_SPEED;
+        direction1 = 1;
     }
-    else
-    {
-        vel1.x = 0.0f;
-    }
+    moveHorizontally(vel1, direction1);
 
     // Salto: Solo si presiona W Y está en el suelo
     if (IsKeyPressed(KEY_W) && player1.isGrounded)
@@ -224,18 +230,16 @@ void MainGameState::handleInput()
     }
 
     // Player 2
+    int direction2 = 0;
     if (IsKeyDown(KEY_LEFT))
     {
-        vel2.x = -PLAYER_SPEED;
+        direction2 = -1;
     }
     else if (IsKeyDown(KEY_RIGHT))
     {
-        vel2.x = PLAYER_SPEED;
+        direction2 = 1;
     }
-    else
-    {
-        vel2.x = 0.0f;
-    }
+    moveHorizontally(vel2, direction2);
 
     // Salto: Solo si presiona UP Y está en el suelo
     if (IsKeyPressed(KEY_UP) && player2.isGrounded)
@@ -248,6 +252,31 @@ void MainGameState::handleInput()
     {
         player2.kickTimer = 0.18f;
         player2.kickCooldown = 0.35f;
+    }
+}
+
+// Mueve al jugador en horizontal segun la tecla pulsada (direction: -1, 0 o 1).
+// En suelo normal la velocidad cambia de golpe. En HIELO se acerca poco a poco a la velocidad
+// objetivo: acelera con ICE_ACCELERATION y, si no se pulsa nada, frena despacio con ICE_FRICTION (patina).
+void MainGameState::moveHorizontally(Vector2& velocity, int direction)
+{
+    const float targetSpeed = direction * PLAYER_SPEED;
+    if (!icyGround)
+    {
+        velocity.x = targetSpeed;
+        return;
+    }
+
+    // Uso GetFrameTime() porque handleInput no recibe el delta time
+    const float rate = (direction != 0) ? ICE_ACCELERATION : ICE_FRICTION;
+    const float maxChange = rate * GetFrameTime(); // Lo maximo que puede cambiar la velocidad este fotograma
+    if (velocity.x < targetSpeed)
+    {
+        velocity.x = std::min(velocity.x + maxChange, targetSpeed); // min/max para no pasarnos del objetivo
+    }
+    else
+    {
+        velocity.x = std::max(velocity.x - maxChange, targetSpeed);
     }
 }
 
@@ -591,14 +620,14 @@ void MainGameState::render()
     Vector2 scoreSize = MeasureTextEx(hudFont, scoreText.c_str(), scoreFontSize, textSpacing);
     DrawTextEx(hudFont, scoreText.c_str(),
                {540.0f - (scoreSize.x / 2.0f), 25.0f},
-               scoreFontSize, textSpacing, BLACK);
+               scoreFontSize, textSpacing, darkSky ? WHITE : BLACK); // Blanco si el cielo es oscuro
 
     int minutes = (int)matchTimer / 60;
     int seconds = (int)matchTimer % 60;
     char timerBuffer[16];
     snprintf(timerBuffer, sizeof(timerBuffer), "%02d:%02d", minutes, seconds);
 
-    Color timerColor = (matchTimer <= 10.0f) ? RED : DARKGRAY; // Se pone rojo en los últimos 10 segundos
+    Color timerColor = (matchTimer <= 10.0f) ? RED : (darkSky ? LIGHTGRAY : DARKGRAY); // Se pone rojo en los últimos 10 segundos
     const float timerFontSize = 30.0f;
     Vector2 timerSize = MeasureTextEx(hudFont, timerBuffer, timerFontSize, textSpacing);
     DrawTextEx(hudFont, timerBuffer,

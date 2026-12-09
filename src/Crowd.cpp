@@ -44,7 +44,8 @@ namespace
     }
 }
 
-void Crowd::init(const Rectangle* zones, int zoneCount, const Color* shirtColors, int colorCount)
+void Crowd::init(const Rectangle* zones, int zoneCount, const Color* shirtColors, int colorCount,
+                 const char* baseSprite, const char* shirtSprite)
 {
     spectators.clear();
     if (zones == nullptr || zoneCount <= 0 || shirtColors == nullptr || colorCount <= 0)
@@ -52,8 +53,8 @@ void Crowd::init(const Rectangle* zones, int zoneCount, const Color* shirtColors
         return;
     }
 
-    baseTexture = ResourcesManager::instance().getTexture("sprites/crowd_base.png");
-    shirtTexture = ResourcesManager::instance().getTexture("sprites/crowd_shirt.png");
+    baseTexture = ResourcesManager::instance().getTexture(baseSprite);
+    shirtTexture = ResourcesManager::instance().getTexture(shirtSprite);
 
     // Generador propio con semilla fija: el público aparece siempre igual
     // y no altera el rand() global que pueda usar el resto del juego.

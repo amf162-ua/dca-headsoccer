@@ -19,6 +19,20 @@ namespace
         { 250, 205, 60, 255 }, { 70, 110, 190, 255 }, { 150, 150, 155, 255 }
     };
 
+    // Pingüinos del Estadio Polar: uno por fila de bloques de cada piso de la grada de hielo.
+    // Coinciden con los pisos de ice_background.png.
+    const Rectangle POLAR_CROWD_ZONES[] = {
+        { 240.0f, 386.0f, 600.0f, 45.0f },  // Piso alto
+        { 190.0f, 438.0f, 700.0f, 45.0f },  // Piso medio
+        { 140.0f, 498.0f, 800.0f, 60.0f }   // Piso bajo, junto al hielo
+    };
+    // Colores de las bufandas de los pingüinos
+    const Color POLAR_SCARVES[] = {
+        { 220, 50, 60, 255 }, { 220, 50, 60, 255 },
+        { 70, 200, 160, 255 }, { 70, 200, 160, 255 },
+        { 80, 130, 230, 255 }, { 250, 205, 60, 255 }, { 245, 245, 245, 255 }
+    };
+
     template <typename T, int N>
     constexpr int lengthOf(const T (&)[N]) { return N; }
 
@@ -34,6 +48,13 @@ namespace
         { StadiumId::Lunar, "ESTADIO LUNAR", "Partido espacial sobre la superficie lunar.",
           { 180, 195, 220, 255 }, true,
           "sprites/moon_background.png", "sprites/moon_ground.png" },
+        { StadiumId::Polar, "ESTADIO POLAR", "Pista de hielo: cuidado, que se patina!",
+          { 120, 210, 245, 255 }, true,
+          "sprites/ice_background.png", "sprites/ice_ground.png",
+          POLAR_CROWD_ZONES, lengthOf(POLAR_CROWD_ZONES),
+          POLAR_SCARVES, lengthOf(POLAR_SCARVES),
+          "sprites/penguin_base.png", "sprites/penguin_scarf.png",
+          true, true },
         { StadiumId::NightCity, "CIUDAD NOCTURNA", "Un nuevo escenario llegara pronto.",
           { 93, 150, 255, 255 }, false, nullptr, nullptr },
         { StadiumId::TropicalBeach, "PLAYA TROPICAL", "Un nuevo escenario llegara pronto.",

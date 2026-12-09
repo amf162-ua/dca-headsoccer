@@ -19,7 +19,8 @@ class Crowd
 
         // Coloca aficionados en las zonas de grada (coordenadas de pantalla).
         // Si no hay zonas, el estadio se queda sin público y no se carga nada.
-        void init(const Rectangle* zones, int zoneCount, const Color* shirtColors, int colorCount);
+        void init(const Rectangle* zones, int zoneCount, const Color* shirtColors, int colorCount,
+                  const char* baseSprite, const char* shirtSprite); // Sprites del público (personas, pingüinos...)
 
         // celebrating = true mientras se muestra el cartel de gol
         void update(float deltaTime, bool celebrating);

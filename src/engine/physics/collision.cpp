@@ -85,6 +85,20 @@ namespace Collision{
     }
 
 
+    Contact detectCircles(const Body& circle, const Body& other){
+        Contact result{};
+        float dx = circle.getPosition().x - other.getPosition().x;
+        float dy = circle.getPosition().y - other.getPosition().y;
+        float distance = sqrtf(dx * dx + dy * dy);
+        float radiusSum = circle.getRadius() + other.getRadius();
+        if (distance >= radiusSum) return result;
+
+        // Si los centros coinciden no hay dirección: separamos hacia arriba
+        result.normal = (distance > 0.0f) ? Vector2{ dx / distance, dy / distance } : Vector2{ 0, -1 };
+        result.penetration = radiusSum - distance;
+        result.isColliding = true;
+        return result;
+    }
 
 
     /*

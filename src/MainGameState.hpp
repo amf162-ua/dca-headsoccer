@@ -7,6 +7,7 @@ extern "C" {
 #include "physics/body.hpp"
 #include "physics/collision.hpp"
 #include "PowerUp.hpp"
+#include "MultiBall.hpp"
 #include "ResourcesManager.hpp"
 #include "Stadium.hpp"
 #include "Crowd.hpp"
@@ -57,6 +58,7 @@ class MainGameState : public GameState
         Body ball;           // Pelota: cuerpo circular DYNAMIC
         Physics physics;
         PowerUp powerUp;
+        MultiBall multiBall; // Segunda pelota del power-up Multibalón
 
         Goal goalP1;
         Goal goalP2;
@@ -95,6 +97,9 @@ class MainGameState : public GameState
         void keepPlayerInField(Player& player);                                // Suelo y limites de pantalla
         Collision::Contact collideBallWith(Body& circle, Body& other, float restitution);
         void updateKickTimers(Player& player, float deltaTime);
+        void moveBall(Body& movingBall, float deltaTime);          // Movimiento y rebotes con el campo
+        bool checkGoal(const Body& scoringBall);                   // Apunta el gol si la pelota ha entrado
+        void hitBallWithPlayers(Body& targetBall);                 // Choques y patadas de los jugadores
         bool kickBall(Player& player, Body& targetBall);
         void renderDebug();
         void renderBallTrajectory();

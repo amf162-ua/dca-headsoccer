@@ -11,7 +11,8 @@
 */
 enum class PowerUpType
 {
-    SlowBall // Ralentiza la pelota
+    SlowBall,  // Ralentiza la pelota
+    MultiBall  // Aparece una segunda pelota
 };
 
 struct PowerUpInfo

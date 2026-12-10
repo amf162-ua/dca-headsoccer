@@ -36,6 +36,7 @@ namespace
     const float E_WALL = 0.7f;
     const float E_CROSSBAR = 0.8f;
     const float E_PLAYER = 0.8f;
+    const float E_BALLS = 0.8f;    // Entre las dos pelotas del Multibalón
 
     // Menú de pausa
     enum PauseOption { PAUSE_CONTINUE = 0, PAUSE_FORFEIT_P1, PAUSE_FORFEIT_P2, PAUSE_OPTION_COUNT };
@@ -92,6 +93,7 @@ void MainGameState::resetPositions()
 
     // Cada saque empieza con el objeto disponible y sin ralentizacion.
     this->powerUp.reset();
+    this->multiBall.reset();
 }
 
 void MainGameState::init()
@@ -436,10 +438,6 @@ void MainGameState::update(float deltaTime)
         return;
     }
 
-    Vector2& ballPos = this->ball.getPosition();
-    Vector2& ballVel = this->ball.getVelocity();
-    float ballRadius = this->ball.getRadius();
-
     // 1. Gravedad y movimiento de los jugadores con el tiempo normal.
     this->physics.Gravity(this->player1.body.getVelocity().y, deltaTime);
     this->physics.Gravity(this->player2.body.getVelocity().y, deltaTime);
@@ -512,10 +510,43 @@ void MainGameState::update(float deltaTime)
     // El efecto ralentiza toda la simulacion de la pelota, incluidos sus rebotes.
     // No multiplicamos su velocidad cada fotograma para evitar que se detenga.
     float ballDeltaTime = powerUp.getBallDeltaTime(deltaTime);
-    this->physics.Gravity(ballVel.y, ballDeltaTime);
-    this->physics.ApplyFriction(ballVel.x, BALL_FRICTION, ballDeltaTime);
-    this->physics.Integrate(this->ball, ballDeltaTime);
     powerUp.update(deltaTime);
+    multiBall.update(powerUp);
+
+    // 4-6. Movimiento de las pelotas y rebotes con el campo
+    moveBall(this->ball, ballDeltaTime);
+    if (multiBall.isActive())
+    {
+        moveBall(multiBall.getBall(), ballDeltaTime);
+
+        // Las dos pelotas también chocan entre sí
+        Collision::Contact contact = Collision::detectCircles(this->ball, multiBall.getBall());
+        Collision::resolveContact(this->ball, multiBall.getBall(), contact, E_BALLS);
+    }
+
+    // 7. Gol con cualquiera de las dos pelotas
+    if (checkGoal(this->ball) || (multiBall.isActive() && checkGoal(multiBall.getBall())))
+    {
+        return;
+    }
+
+    // 8-9. Jugadores contra las pelotas
+    hitBallWithPlayers(this->ball);
+    if (multiBall.isActive())
+    {
+        hitBallWithPlayers(multiBall.getBall());
+    }
+}
+
+void MainGameState::moveBall(Body& movingBall, float deltaTime)
+{
+    Vector2& ballPos = movingBall.getPosition();
+    Vector2& ballVel = movingBall.getVelocity();
+    float ballRadius = movingBall.getRadius();
+
+    this->physics.Gravity(ballVel.y, deltaTime);
+    this->physics.ApplyFriction(ballVel.x, BALL_FRICTION, deltaTime);
+    this->physics.Integrate(movingBall, deltaTime);
 
     // 4. Colisión de Pelota con el Suelo
     if (ballPos.y + ballRadius >= GROUND_Y) {
@@ -535,7 +566,7 @@ void MainGameState::update(float deltaTime)
 
     // 6. Rebote en Largueros (con nuestras fisicas: rebota bien por arriba, por abajo y por el lado)
     Collision::Contact crossbarContact = collideBallWith(
-        this->ball,
+        movingBall,
         goalP1.crossbar,
         E_CROSSBAR
     );
@@ -544,41 +575,47 @@ void MainGameState::update(float deltaTime)
         ballVel.x = CROSSBAR_PUSH;
 
     crossbarContact = collideBallWith(
-        this->ball,
+        movingBall,
         goalP2.crossbar,
         E_CROSSBAR
     );
     if (crossbarContact.isColliding && crossbarContact.normal.y < -0.5f && fabsf(ballVel.x) < 30.0f)
         ballVel.x = -CROSSBAR_PUSH;
+}
 
+bool MainGameState::checkGoal(const Body& scoringBall)
+{
     // 7. Detección de Gol
-    if (CheckCollisionPointRec(ballPos, goalP1.netArea)) {
+    if (CheckCollisionPointRec(scoringBall.getPosition(), goalP1.netArea)) {
         this->scoreP2++;
         this->goalBannerTimer = 1.5f;
         this->goalBannerText = "¡GOL DEL JUGADOR 2!";
         this->goalBannerColor = BLUE;
-        this->ball.setVelocity(0.0f, 0.0f);
         std::cout << "¡GOL DEL JUGADOR 2! Marcador: " << scoreP1 << " - " << scoreP2 << std::endl;
-        return;
+        return true;
     }
 
-    if (CheckCollisionPointRec(ballPos, goalP2.netArea)) {
+    if (CheckCollisionPointRec(scoringBall.getPosition(), goalP2.netArea)) {
         this->scoreP1++;
         this->goalBannerTimer = 1.5f;
         this->goalBannerText = "¡GOL DEL JUGADOR 1!";
         this->goalBannerColor = RED;
-        this->ball.setVelocity(0.0f, 0.0f);
         std::cout << "¡GOL DEL JUGADOR 1! Marcador: " << scoreP1 << " - " << scoreP2 << std::endl;
-        return;
+        return true;
     }
 
+    return false;
+}
+
+void MainGameState::hitBallWithPlayers(Body& targetBall)
+{
     // 8. Colisiones Pelota - Jugadores (pasos del png: normal, velocidad relativa, rebote con e)
-    collideBallWith(this->ball, this->player1.body, E_PLAYER);
-    collideBallWith(this->ball, this->player2.body, E_PLAYER);
+    collideBallWith(targetBall, this->player1.body, E_PLAYER);
+    collideBallWith(targetBall, this->player2.body, E_PLAYER);
 
     // 9. Impacto de las patadas con la pelota.
-    kickBall(player1, ball);
-    kickBall(player2, ball);
+    kickBall(player1, targetBall);
+    kickBall(player2, targetBall);
 }
 
 void MainGameState::render()
@@ -604,6 +641,13 @@ void MainGameState::render()
         ballColor = DARKPURPLE;
     }
     DrawCircleV(ball.getPosition(), ball.getRadius(), ballColor);
+    if (multiBall.isActive())
+    {
+        // El borde naranja la distingue de la pelota original
+        const Body& extraBall = multiBall.getBall();
+        DrawCircleV(extraBall.getPosition(), extraBall.getRadius(), ORANGE);
+        DrawCircleV(extraBall.getPosition(), extraBall.getRadius() - 4.0f, BLACK);
+    }
 
     // Pie Jugador 1: Siempre visible, se ilumina un poco al chutar
     Color footColor1 = (player1.kickTimer > 0.0f) ? ORANGE : DARKGRAY;
@@ -770,6 +814,11 @@ void MainGameState::renderPowerUpIcon(PowerUpType type, Vector2 position)
             // Dos barras de pausa: el objeto que frena la pelota.
             DrawRectangle((int)position.x - 7, (int)position.y - 8, 5, 16, WHITE);
             DrawRectangle((int)position.x + 2, (int)position.y - 8, 5, 16, WHITE);
+            break;
+        case PowerUpType::MultiBall:
+            // Dos pelotas
+            DrawCircle((int)position.x - 6, (int)position.y + 3, 6.0f, WHITE);
+            DrawCircle((int)position.x + 6, (int)position.y - 3, 6.0f, BLACK);
             break;
     }
 }

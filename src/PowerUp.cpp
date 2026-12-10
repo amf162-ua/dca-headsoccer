@@ -10,7 +10,8 @@ namespace
 
     // Todos los power-ups del juego. Al aparecer el objeto se elige uno al azar.
     const PowerUpInfo POWER_UPS[] = {
-        { PowerUpType::SlowBall, "PELOTA LENTA", 12.0f, VIOLET }
+        { PowerUpType::SlowBall, "PELOTA LENTA", 12.0f, VIOLET },
+        { PowerUpType::MultiBall, "MULTIBALÓN", 6.0f, ORANGE }
     };
     constexpr int POWER_UP_COUNT = sizeof(POWER_UPS) / sizeof(POWER_UPS[0]);
 }

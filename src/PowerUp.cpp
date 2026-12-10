@@ -6,8 +6,13 @@ namespace
     const float POWER_UP_RADIUS = 18.0f;
     const float POWER_UP_HEIGHT = 150.0f;
     const float RESPAWN_TIME = 12.0f;
-    const float EFFECT_DURATION = 12.0f;
     const float BALL_SPEED_FACTOR = 0.7f;
+
+    // Todos los power-ups del juego. Al aparecer el objeto se elige uno al azar.
+    const PowerUpInfo POWER_UPS[] = {
+        { PowerUpType::SlowBall, "PELOTA LENTA", 12.0f, VIOLET }
+    };
+    constexpr int POWER_UP_COUNT = sizeof(POWER_UPS) / sizeof(POWER_UPS[0]);
 }
 
 PowerUp::PowerUp()
@@ -22,6 +27,14 @@ void PowerUp::reset()
     available = true;
     respawnTimer = 0.0f;
     effectTimer = 0.0f;
+    owner = 0;
+    chooseRandomType();
+    activeType = type;
+}
+
+void PowerUp::chooseRandomType()
+{
+    type = POWER_UPS[GetRandomValue(0, POWER_UP_COUNT - 1)].type;
 }
 
 void PowerUp::update(float deltaTime)
@@ -33,6 +46,10 @@ void PowerUp::update(float deltaTime)
         {
             effectTimer = 0.0f;
         }
+        if (effectTimer == 0.0f)
+        {
+            owner = 0;
+        }
     }
 
     if (!available)
@@ -42,11 +59,12 @@ void PowerUp::update(float deltaTime)
         {
             respawnTimer = 0.0f;
             available = true;
+            chooseRandomType();
         }
     }
 }
 
-bool PowerUp::tryCollect(const Body& player)
+bool PowerUp::tryCollect(const Body& player, int playerNumber)
 {
     if (!available || !CheckCollisionCircleRec(position, radius, player.getRect()))
     {
@@ -55,8 +73,47 @@ bool PowerUp::tryCollect(const Body& player)
 
     available = false;
     respawnTimer = RESPAWN_TIME;
-    effectTimer = EFFECT_DURATION;
+    activeType = type;
+    effectTimer = getInfo(type).duration;
+    owner = playerNumber;
     return true;
+}
+
+const PowerUpInfo& PowerUp::getInfo(PowerUpType wanted)
+{
+    for (const PowerUpInfo& info : POWER_UPS)
+    {
+        if (info.type == wanted)
+        {
+            return info;
+        }
+    }
+    return POWER_UPS[0];
+}
+
+PowerUpType PowerUp::getType() const
+{
+    return type;
+}
+
+void PowerUp::setType(PowerUpType newType)
+{
+    type = newType;
+}
+
+bool PowerUp::isActive(PowerUpType wanted) const
+{
+    return effectTimer > 0.0f && activeType == wanted;
+}
+
+PowerUpType PowerUp::getActiveType() const
+{
+    return activeType;
+}
+
+int PowerUp::getOwner() const
+{
+    return owner;
 }
 
 bool PowerUp::isAvailable() const
@@ -81,7 +138,7 @@ float PowerUp::getRemainingTime() const
 
 float PowerUp::getBallSpeedFactor() const
 {
-    if (effectTimer > 0.0f)
+    if (isActive(PowerUpType::SlowBall))
     {
         return BALL_SPEED_FACTOR;
     }
@@ -90,6 +147,11 @@ float PowerUp::getBallSpeedFactor() const
 
 float PowerUp::getBallDeltaTime(float deltaTime) const
 {
+    if (!isActive(PowerUpType::SlowBall))
+    {
+        return deltaTime;
+    }
+
     float slowedTime = deltaTime;
     if (slowedTime > effectTimer)
     {

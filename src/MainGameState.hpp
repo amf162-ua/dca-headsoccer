@@ -99,6 +99,7 @@ class MainGameState : public GameState
         void renderDebug();
         void renderBallTrajectory();
         void renderPowerUp();
+        void renderPowerUpIcon(PowerUpType type, Vector2 position);
         void renderGoal(const Goal& goal, bool flipHorizontal);
         void renderField();
         void renderPlayer(const Player& player);

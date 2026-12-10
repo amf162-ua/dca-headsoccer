@@ -1,6 +1,7 @@
 #include "ResourcesManager.hpp"
 
 #include <stdexcept>
+#include <vector>
 
 #ifndef GAME_INSTALL_DATA_DIR
 #define GAME_INSTALL_DATA_DIR ""
@@ -8,6 +9,23 @@
 
 namespace
 {
+    // Tamaño al que se dibujan los caracteres en la textura de la fuente. Es mayor que el
+    // de cualquier texto del juego, para que al escalarlos no se vean borrosos.
+    constexpr int FONT_BASE_SIZE = 64;
+
+    // Caracteres que se cargan de cada fuente. LoadFont() solo carga los 95 de ASCII,
+    // sin tildes ni ñ, así que pedimos Latin-1 completo (español, inglés...) y el euro.
+    std::vector<int> fontCodepoints()
+    {
+        std::vector<int> codepoints;
+        for (int codepoint = 32; codepoint <= 255; ++codepoint)
+        {
+            codepoints.push_back(codepoint);
+        }
+        codepoints.push_back(0x20AC); // €
+        return codepoints;
+    }
+
     // Busca un recurso en el directorio actual, en assets/, junto al ejecutable
     // y en la ruta de instalación. "kind" solo se usa en los mensajes de error.
     std::string resolveAssetPath(const std::string& assetFile, const std::string& kind)
@@ -72,11 +90,14 @@ const Font& ResourcesManager::getFont(const std::string& fontFile)
 
     // Primera vez que se pide: la buscamos, la cargamos y la guardamos
     const std::string resolvedPath = resolveAssetPath(fontFile, "la fuente");
-    Font font = ::LoadFont(resolvedPath.c_str());
+    std::vector<int> codepoints = fontCodepoints();
+    Font font = ::LoadFontEx(resolvedPath.c_str(), FONT_BASE_SIZE,
+                             codepoints.data(), static_cast<int>(codepoints.size()));
     if (!IsFontValid(font))
     {
         throw std::runtime_error("Raylib no pudo cargar la fuente: " + resolvedPath);
     }
+    SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR); // Suaviza el texto al escalarlo
 
     return fonts.emplace(fontFile, font).first->second;
 }

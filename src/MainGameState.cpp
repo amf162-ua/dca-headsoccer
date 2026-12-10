@@ -506,8 +506,8 @@ void MainGameState::update(float deltaTime)
     }
 
     // Solo los jugadores pueden recoger el objeto; la pelota lo atraviesa.
-    powerUp.tryCollect(player1.body);
-    powerUp.tryCollect(player2.body);
+    powerUp.tryCollect(player1.body, 1);
+    powerUp.tryCollect(player2.body, 2);
 
     // El efecto ralentiza toda la simulacion de la pelota, incluidos sus rebotes.
     // No multiplicamos su velocidad cada fotograma para evitar que se detenga.
@@ -599,7 +599,7 @@ void MainGameState::render()
     renderPlayer(player1);
     renderPlayer(player2);
     Color ballColor = BLACK;
-    if (powerUp.getRemainingTime() > 0.0f)
+    if (powerUp.isActive(PowerUpType::SlowBall))
     {
         ballColor = DARKPURPLE;
     }
@@ -761,25 +761,37 @@ void MainGameState::renderGoal(const Goal& goal, bool flipHorizontal)
                    {0.0f, 0.0f}, 0.0f, WHITE);
 }
 
+// Dibujo que identifica a cada power-up dentro del círculo
+void MainGameState::renderPowerUpIcon(PowerUpType type, Vector2 position)
+{
+    switch (type)
+    {
+        case PowerUpType::SlowBall:
+            // Dos barras de pausa: el objeto que frena la pelota.
+            DrawRectangle((int)position.x - 7, (int)position.y - 8, 5, 16, WHITE);
+            DrawRectangle((int)position.x + 2, (int)position.y - 8, 5, 16, WHITE);
+            break;
+    }
+}
+
 void MainGameState::renderPowerUp()
 {
     if (powerUp.isAvailable())
     {
         Vector2 position = powerUp.getPosition();
-        DrawCircleV(position, powerUp.getRadius(), VIOLET);
+        const PowerUpInfo& info = PowerUp::getInfo(powerUp.getType());
+        DrawCircleV(position, powerUp.getRadius(), info.color);
         DrawCircleLinesV(position, powerUp.getRadius(), DARKPURPLE);
+        renderPowerUpIcon(info.type, position);
 
-        // Dos barras identifican el objeto que frena la pelota.
-        DrawRectangle((int)position.x - 7, (int)position.y - 8, 5, 16, WHITE);
-        DrawRectangle((int)position.x + 2, (int)position.y - 8, 5, 16, WHITE);
-
-        const char* message = "Salta para recoger el objeto violeta";
+        const char* message = TextFormat("Salta para recoger: %s", info.name);
         DrawText(message, 540 - MeasureText(message, 18) / 2, 105, 18, DARKPURPLE);
     }
 
     if (powerUp.getRemainingTime() > 0.0f)
     {
-        const char* message = TextFormat("Pelota al 70%%: %.1f s", powerUp.getRemainingTime());
+        const char* message = TextFormat("%s: %.1f s",
+            PowerUp::getInfo(powerUp.getActiveType()).name, powerUp.getRemainingTime());
         DrawText(message, 540 - MeasureText(message, 20) / 2, 105, 20, DARKPURPLE);
     }
 }

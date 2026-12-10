@@ -22,6 +22,7 @@ Body createPlayer(float x, float y)
 void testCollection()
 {
     PowerUp powerUp;
+    powerUp.setType(PowerUpType::SlowBall);
     Vector2 position = powerUp.getPosition();
     float halfWidth = PhysicsGeometry::playerWidth / 2.0f;
     float halfHeight = PhysicsGeometry::playerHeight / 2.0f;
@@ -58,6 +59,7 @@ void testCollection()
 void testJumpCollection()
 {
     PowerUp powerUp;
+    powerUp.setType(PowerUpType::SlowBall);
     float standingY = PhysicsGeometry::groundY - PhysicsGeometry::playerHeight / 2.0f;
     Body player = createPlayer(powerUp.getPosition().x, standingY);
     assert(!powerUp.tryCollect(player));
@@ -78,6 +80,7 @@ void testJumpCollection()
 void testDurationAndRespawn()
 {
     PowerUp powerUp;
+    powerUp.setType(PowerUpType::SlowBall);
     Body player = createPlayer(powerUp.getPosition().x, powerUp.getPosition().y);
     assert(powerUp.tryCollect(player));
 
@@ -92,6 +95,7 @@ void testDurationAndRespawn()
     assert(approximatelyEqual(powerUp.getBallSpeedFactor(), 1.0f));
     assert(approximatelyEqual(powerUp.getBallDeltaTime(0.5f), 0.5f));
     assert(powerUp.isAvailable());
+    powerUp.setType(PowerUpType::SlowBall); // Al reaparecer se elige uno al azar
     assert(powerUp.tryCollect(player));
     assert(approximatelyEqual(powerUp.getRemainingTime(), 12.0f));
 
@@ -105,6 +109,7 @@ void testDurationAndRespawn()
 void testBallMovement()
 {
     PowerUp powerUp;
+    powerUp.setType(PowerUpType::SlowBall);
     Body player = createPlayer(powerUp.getPosition().x, powerUp.getPosition().y);
     assert(powerUp.tryCollect(player));
 
@@ -127,12 +132,34 @@ void testBallMovement()
     assert(approximatelyEqual(ball.getVelocity().y, -200.0f));
 }
 
+void testActiveTypeAndOwner()
+{
+    PowerUp powerUp;
+    powerUp.setType(PowerUpType::SlowBall);
+    Body player = createPlayer(powerUp.getPosition().x, powerUp.getPosition().y);
+
+    // Antes de recogerlo no hay efecto ni dueño.
+    assert(!powerUp.isActive(PowerUpType::SlowBall));
+    assert(powerUp.getOwner() == 0);
+
+    // Al recogerlo, el efecto es de quien lo recoge.
+    assert(powerUp.tryCollect(player, 2));
+    assert(powerUp.isActive(PowerUpType::SlowBall));
+    assert(powerUp.getOwner() == 2);
+
+    // Al acabarse deja de estar activo y pierde el dueño.
+    powerUp.update(PowerUp::getInfo(PowerUpType::SlowBall).duration);
+    assert(!powerUp.isActive(PowerUpType::SlowBall));
+    assert(powerUp.getOwner() == 0);
+}
+
 int main()
 {
     testCollection();
     testJumpCollection();
     testDurationAndRespawn();
     testBallMovement();
+    testActiveTypeAndOwner();
     std::cout << "Pruebas del power-up superadas." << std::endl;
     return 0;
 }

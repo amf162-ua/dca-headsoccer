@@ -166,7 +166,7 @@ void MenuState::drawMapCard(int mapIndex, float position) const
                  static_cast<int>(preview.y + preview.height + 12.0f * scale),
                  titleSize, Fade(WHITE, opacity));
 
-        const char* status = stadium.available ? "DISPONIBLE" : "PROXIMAMENTE";
+        const char* status = stadium.available ? "DISPONIBLE" : "PRÓXIMAMENTE";
         const Color statusColor = stadium.available ? stadium.accent : LIGHTGRAY;
         DrawText(status,
                  static_cast<int>(card.x + 17.0f),
@@ -276,12 +276,12 @@ void MenuState::render()
 
     const Color buttonColor = selected.available ? selected.accent : GRAY;
     DrawRectangleRounded(START_BUTTON, 0.25f, 12, buttonColor);
-    const char* buttonText = selected.available ? "JUGAR" : "PROXIMAMENTE";
+    const char* buttonText = selected.available ? "JUGAR" : "PRÓXIMAMENTE";
     DrawText(buttonText,
              static_cast<int>(SCREEN_CENTER_X - MeasureText(buttonText, 22) / 2.0f),
              576, 22, selected.available ? DARKGREEN : LIGHTGRAY);
 
-    const char* controls = "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATON: NAVEGAR";
+    const char* controls = "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR";
     DrawText(controls, static_cast<int>(SCREEN_CENTER_X - MeasureText(controls, 16) / 2.0f),
              660, 16, Fade(WHITE, 0.65f));
     EndDrawing();

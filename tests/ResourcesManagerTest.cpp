@@ -65,6 +65,13 @@ int main()
     assert(again.id == player1.id);
     assert(&again == &resources.getTexture("sprites/player_1.png"));
 
+    // La fuente del juego tiene que incluir los caracteres del español
+    const Font& font = resources.getFont("fonts/DejaVuSans.ttf");
+    for (int codepoint : { 0xE1, 0xE9, 0xED, 0xF3, 0xFA, 0xFC, 0xF1, 0xD1, 0xA1, 0xBF }) // áéíóúüñÑ¡¿
+    {
+        assert(font.glyphs[GetGlyphIndex(font, codepoint)].value == codepoint);
+    }
+
     // unloadAll() libera todo y vacia la caché
     resources.unloadAll();
     assert(!resources.isTextureCached("sprites/player_1.png"));

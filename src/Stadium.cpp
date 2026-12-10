@@ -38,9 +38,9 @@ namespace
 
     // Orden en el que aparecen en el carrusel del menú.
     const StadiumInfo STADIUMS[] = {
-        { StadiumId::Classic, "CANCHA CLASICA", "El campo de siempre. A jugar!",
+        { StadiumId::Classic, "CANCHA CLÁSICA", "El campo de siempre. ¡A jugar!",
           { 92, 220, 126, 255 }, true, nullptr, nullptr },
-        { StadiumId::Turia, "ESTADIO DEL TURIA", "Gradas naranjas y ambiente mediterraneo.",
+        { StadiumId::Turia, "ESTADIO DEL TURIA", "Gradas naranjas y ambiente mediterráneo.",
           { 238, 110, 40, 255 }, true,
           "sprites/turia_background.png", "sprites/turia_grass.png",
           TURIA_CROWD_ZONES, lengthOf(TURIA_CROWD_ZONES),
@@ -51,16 +51,16 @@ namespace
           nullptr, 0, nullptr, 0,                                  // Sin público
           "sprites/crowd_base.png", "sprites/crowd_shirt.png",     // (no se usan sin público)
           false, true },                                           // Suelo normal, cielo oscuro: marcador en blanco
-        { StadiumId::Polar, "ESTADIO POLAR", "Pista de hielo: cuidado, que se patina!",
+        { StadiumId::Polar, "ESTADIO POLAR", "Pista de hielo: ¡cuidado, que se patina!",
           { 120, 210, 245, 255 }, true,
           "sprites/ice_background.png", "sprites/ice_ground.png",
           POLAR_CROWD_ZONES, lengthOf(POLAR_CROWD_ZONES),
           POLAR_SCARVES, lengthOf(POLAR_SCARVES),
           "sprites/penguin_base.png", "sprites/penguin_scarf.png",
           true, true },
-        { StadiumId::NightCity, "CIUDAD NOCTURNA", "Un nuevo escenario llegara pronto.",
+        { StadiumId::NightCity, "CIUDAD NOCTURNA", "Un nuevo escenario llegará pronto.",
           { 93, 150, 255, 255 }, false, nullptr, nullptr },
-        { StadiumId::TropicalBeach, "PLAYA TROPICAL", "Un nuevo escenario llegara pronto.",
+        { StadiumId::TropicalBeach, "PLAYA TROPICAL", "Un nuevo escenario llegará pronto.",
           { 255, 190, 75, 255 }, false, nullptr, nullptr }
     };
     constexpr int STADIUM_COUNT = sizeof(STADIUMS) / sizeof(STADIUMS[0]);

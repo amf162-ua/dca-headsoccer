@@ -33,6 +33,30 @@ namespace
         { 80, 130, 230, 255 }, { 250, 205, 60, 255 }, { 245, 245, 245, 255 }
     };
 
+// Público del Estadio Lunar: 4 niveles divididos en Ala Izquierda y Ala Derecha
+    // con un pasillo central de escaleras (x = 524..556) y dejando libres las porterías.
+    const Rectangle LUNAR_CROWD_ZONES[] = {
+        // Nivel 1 (superior)
+        { 225.0f, 356.0f, 290.0f, 22.0f },
+        { 565.0f, 356.0f, 290.0f, 22.0f },
+        // Nivel 2
+        { 180.0f, 396.0f, 335.0f, 22.0f },
+        { 565.0f, 396.0f, 335.0f, 22.0f },
+        // Nivel 3
+        { 140.0f, 436.0f, 375.0f, 22.0f },
+        { 565.0f, 436.0f, 375.0f, 22.0f },
+        // Nivel 4 (inferior, junto al suelo lunar)
+        { 105.0f, 476.0f, 410.0f, 24.0f },
+        { 565.0f, 476.0f, 410.0f, 24.0f }
+    };
+
+    const Color LUNAR_SUITS[] = {
+        { 95, 245, 115, 255 },  { 95, 245, 115, 255 },  // Verde marciano neón
+        { 255, 95, 210, 255 },  { 255, 120, 45, 255 },  // Rosa alien / Naranja NASA
+        { 80, 220, 255, 255 },  { 245, 248, 255, 255 }, // Cian eléctrico / Blanco
+        { 255, 225, 70, 255 },  { 195, 110, 255, 255 }  // Amarillo / Morado
+    };
+    
     template <typename T, int N>
     constexpr int lengthOf(const T (&)[N]) { return N; }
 
@@ -45,18 +69,23 @@ namespace
           "sprites/turia_background.png", "sprites/turia_grass.png",
           TURIA_CROWD_ZONES, lengthOf(TURIA_CROWD_ZONES),
           TURIA_SHIRTS, lengthOf(TURIA_SHIRTS) },
-        { StadiumId::Lunar, "ESTADIO LUNAR", "Partido espacial sobre la superficie lunar.",
+      { StadiumId::Lunar, "ESTADIO LUNAR", "Partido espacial sobre la superficie lunar.",
           { 180, 195, 220, 255 }, true,
           "sprites/moon_background.png", "sprites/moon_ground.png",
-          nullptr, 0, nullptr, 0,                                  // Sin público
-          "sprites/crowd_base.png", "sprites/crowd_shirt.png",     // (no se usan sin público)
-          false, true },                                           // Suelo normal, cielo oscuro: marcador en blanco
+          LUNAR_CROWD_ZONES, lengthOf(LUNAR_CROWD_ZONES),
+          LUNAR_SUITS, lengthOf(LUNAR_SUITS),
+          "sprites/astronaut_base.png", "sprites/astronaut_suit.png",
+          "sprites/martian_base.png", "sprites/martian_suit.png",
+          88, 6.5f, 9.5f,
+          false, true },
         { StadiumId::Polar, "ESTADIO POLAR", "Pista de hielo: ¡cuidado, que se patina!",
           { 120, 210, 245, 255 }, true,
           "sprites/ice_background.png", "sprites/ice_ground.png",
           POLAR_CROWD_ZONES, lengthOf(POLAR_CROWD_ZONES),
           POLAR_SCARVES, lengthOf(POLAR_SCARVES),
           "sprites/penguin_base.png", "sprites/penguin_scarf.png",
+          nullptr, nullptr,
+          55, 9.0f, 16.0f,
           true, true },
         { StadiumId::NightCity, "CIUDAD NOCTURNA", "Un nuevo escenario llegará pronto.",
           { 93, 150, 255, 255 }, false, nullptr, nullptr },

@@ -45,9 +45,12 @@ namespace
 }
 
 void Crowd::init(const Rectangle* zones, int zoneCount, const Color* shirtColors, int colorCount,
-                 const char* baseSprite, const char* shirtSprite)
+                 const char* baseSprite, const char* shirtSprite,
+                 const char* altBaseSprite, const char* altShirtSprite,
+                 int occupancyPercent, float minSeatGap, float maxSeatGap)
 {
     spectators.clear();
+    hasAltSprites = false;
     if (zones == nullptr || zoneCount <= 0 || shirtColors == nullptr || colorCount <= 0)
     {
         return;
@@ -55,39 +58,42 @@ void Crowd::init(const Rectangle* zones, int zoneCount, const Color* shirtColors
 
     baseTexture = ResourcesManager::instance().getTexture(baseSprite);
     shirtTexture = ResourcesManager::instance().getTexture(shirtSprite);
+    if (altBaseSprite != nullptr && altShirtSprite != nullptr)
+    {
+        altBaseTexture = ResourcesManager::instance().getTexture(altBaseSprite);
+        altShirtTexture = ResourcesManager::instance().getTexture(altShirtSprite);
+        hasAltSprites = true;
+    }
 
-    // Generador propio con semilla fija: el público aparece siempre igual
-    // y no altera el rand() global que pueda usar el resto del juego.
     std::mt19937 rng(1919);
     std::uniform_int_distribution<int> percent(0, 99);
     std::uniform_int_distribution<int> colorIndex(0, colorCount - 1);
 
-    // Recorremos cada zona fila a fila, de atrás (arriba) hacia delante (abajo),
-    // para que los de delante se dibujen encima de los de detrás.
     for (int zone = 0; zone < zoneCount; ++zone)
     {
         const Rectangle& area = zones[zone];
         for (float rowY = area.y; rowY + FRAME_HEIGHT <= area.y + area.height; rowY += ROW_SPACING)
         {
-            float x = area.x + randomRange(rng, 0.0f, MAX_SEAT_GAP);
+            float x = area.x + randomRange(rng, 0.0f, maxSeatGap);
             while (x + FRAME_WIDTH <= area.x + area.width)
             {
-                if (percent(rng) < OCCUPANCY_PERCENT)
+                if (percent(rng) < occupancyPercent)
                 {
                     Spectator spectator;
                     spectator.position = { std::floor(x), rowY };
                     spectator.shirt = shirtColors[colorIndex(rng)];
                     spectator.phase = randomRange(rng, 0.0f, 6.2832f);
                     spectator.excitement = randomRange(rng, 0.3f, 1.0f);
+                    spectator.isAlt = hasAltSprites && (percent(rng) < 50);
                     spectators.push_back(spectator);
                 }
-                x += randomRange(rng, MIN_SEAT_GAP, MAX_SEAT_GAP);
+                x += randomRange(rng, minSeatGap, maxSeatGap);
             }
         }
     }
 
     time = 0.0f;
-    waveTimer = WAVE_INTERVAL * 0.5f; // La primera ola llega antes
+    waveTimer = WAVE_INTERVAL * 0.5f;
     waveX = -1.0f;
 }
 
@@ -170,7 +176,10 @@ void Crowd::render() const
         const Rectangle source = { frame * FRAME_WIDTH, 0.0f, FRAME_WIDTH, FRAME_HEIGHT };
         const Vector2 position = { spectator.position.x, spectator.position.y + offsetY };
 
-        DrawTextureRec(baseTexture, source, position, CROWD_TINT);
-        DrawTextureRec(shirtTexture, source, position, multiply(spectator.shirt, CROWD_TINT));
+        const Texture2D& base = spectator.isAlt ? altBaseTexture : baseTexture;
+        const Texture2D& shirt = spectator.isAlt ? altShirtTexture : shirtTexture;
+
+        DrawTextureRec(base, source, position, CROWD_TINT);
+        DrawTextureRec(shirt, source, position, multiply(spectator.shirt, CROWD_TINT));
     }
 }

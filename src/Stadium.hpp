@@ -34,12 +34,21 @@ struct StadiumInfo
     const Color* crowdShirts = nullptr;
     int crowdShirtCount = 0;
 
-    // Sprites del público (por defecto, personas). Cambiandolos se puede poner otro público, como los pingüinos del Polar.
-    const char* crowdBaseSprite = "sprites/crowd_base.png";   // Cuerpo, 4 fotogramas de 10x15
-    const char* crowdShirtSprite = "sprites/crowd_shirt.png"; // Capa blanca que se tiñe con crowdShirts
+// Sprites del público (por defecto, personas).
+    const char* crowdBaseSprite = "sprites/crowd_base.png";
+    const char* crowdShirtSprite = "sprites/crowd_shirt.png";
 
-    bool icyGround = false; // Suelo de HIELO: los jugadores aceleran poco a poco y patinan al soltar la tecla
-    bool darkSky = false;   // Cielo oscuro: el marcador y el tiempo se pintan claros para que se lean
+    // Segundo tipo opcional de espectador (astronautas + marcianos)
+    const char* crowdAltBaseSprite = nullptr;
+    const char* crowdAltShirtSprite = nullptr;
+
+    // Densidad de público
+    int crowdOccupancy = 55;
+    float crowdMinGap = 9.0f;
+    float crowdMaxGap = 16.0f;
+
+    bool icyGround = false;
+    bool darkSky = false;
 };
 
 namespace Stadiums

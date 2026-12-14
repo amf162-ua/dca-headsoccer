@@ -109,4 +109,17 @@ if(ENABLE_TESTS)
     add_test(NAME LunarCrowdTest
              COMMAND test_lunar_crowd
              WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
+    
+    add_executable(test_super_kick tests/test_super_kick.cpp ${SOURCES})
+    target_include_directories(test_super_kick PRIVATE
+        "${PROJECT_SOURCE_DIR}/src"
+        "${PROJECT_SOURCE_DIR}/src/engine"
+        "${PROJECT_SOURCE_DIR}/src/engine/debug"
+        "${PROJECT_SOURCE_DIR}/src/engine/physics"
+    )
+    target_link_libraries(test_super_kick PRIVATE raylib)
+    add_test(NAME SuperKickTest
+             COMMAND test_super_kick
+             WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
+             
 endif()

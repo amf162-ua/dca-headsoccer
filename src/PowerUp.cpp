@@ -1,17 +1,25 @@
 #include "PowerUp.hpp"
 #include "physics/PhysicsGeometry.hpp"
+#include <cmath>
 
 namespace
 {
     const float POWER_UP_RADIUS = 18.0f;
-    const float POWER_UP_HEIGHT = 150.0f;
+    const float POWER_UP_BASE_HEIGHT = 155.0f;
+    const float FLOAT_AMPLITUDE_Y = 32.0f;   // Oscilación vertical suave (px)
+    const float FLOAT_FREQUENCY = 2.6f;      // Velocidad del vaivén vertical (rad/s)
+    const float FLOAT_SPEED_X = 115.0f;      // Desplazamiento horizontal por el campo (px/s)
+    const float FLOAT_MIN_X = 180.0f;        // Límite izquierdo (evita portería J1)
+    const float FLOAT_MAX_X = PhysicsGeometry::fieldWidth - 180.0f; // Límite derecho (evita portería J2)
+
     const float RESPAWN_TIME = 12.0f;
     const float BALL_SPEED_FACTOR = 0.7f;
 
     // Todos los power-ups del juego. Al aparecer el objeto se elige uno al azar.
     const PowerUpInfo POWER_UPS[] = {
-        { PowerUpType::SlowBall, "PELOTA LENTA", 12.0f, VIOLET },
-        { PowerUpType::MultiBall, "MULTIBALÓN", 6.0f, ORANGE }
+        { PowerUpType::SlowBall,  "PELOTA LENTA", 12.0f, VIOLET },
+        { PowerUpType::MultiBall, "MULTIBALÓN",    6.0f, ORANGE },
+        { PowerUpType::SuperKick, "SÚPER PATADA",  8.0f, RED }
     };
     constexpr int POWER_UP_COUNT = sizeof(POWER_UPS) / sizeof(POWER_UPS[0]);
 }
@@ -24,13 +32,23 @@ PowerUp::PowerUp()
 void PowerUp::reset()
 {
     radius = POWER_UP_RADIUS;
-    position = {PhysicsGeometry::fieldWidth / 2.0f, PhysicsGeometry::groundY - POWER_UP_HEIGHT};
     available = true;
     respawnTimer = 0.0f;
     effectTimer = 0.0f;
     owner = 0;
     chooseRandomType();
     activeType = type;
+    spawnFloating();
+}
+
+void PowerUp::spawnFloating()
+{
+    position = {
+        PhysicsGeometry::fieldWidth / 2.0f,
+        PhysicsGeometry::groundY - POWER_UP_BASE_HEIGHT
+    };
+    floatTimer = 0.0f;
+    velocityX = (GetRandomValue(0, 1) == 0) ? -FLOAT_SPEED_X : FLOAT_SPEED_X;
 }
 
 void PowerUp::chooseRandomType()
@@ -53,7 +71,26 @@ void PowerUp::update(float deltaTime)
         }
     }
 
-    if (!available)
+    if (available)
+    {
+        // Movimiento flotante por el campo (vaivén horizontal + levitación vertical)
+        floatTimer += deltaTime;
+        position.x += velocityX * deltaTime;
+        if (position.x <= FLOAT_MIN_X)
+        {
+            position.x = FLOAT_MIN_X;
+            velocityX = std::fabs(velocityX);
+        }
+        else if (position.x >= FLOAT_MAX_X)
+        {
+            position.x = FLOAT_MAX_X;
+            velocityX = -std::fabs(velocityX);
+        }
+
+        const float baseY = PhysicsGeometry::groundY - POWER_UP_BASE_HEIGHT;
+        position.y = baseY + std::sin(floatTimer * FLOAT_FREQUENCY) * FLOAT_AMPLITUDE_Y;
+    }
+    else
     {
         respawnTimer -= deltaTime;
         if (respawnTimer <= 0.0f)
@@ -61,6 +98,7 @@ void PowerUp::update(float deltaTime)
             respawnTimer = 0.0f;
             available = true;
             chooseRandomType();
+            spawnFloating();
         }
     }
 }

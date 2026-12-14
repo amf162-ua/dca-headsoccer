@@ -121,5 +121,17 @@ if(ENABLE_TESTS)
     add_test(NAME SuperKickTest
              COMMAND test_super_kick
              WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
+    
+    add_executable(test_freeze_powerup tests/test_freeze_powerup.cpp ${SOURCES})
+    target_include_directories(test_freeze_powerup PRIVATE
+        "${PROJECT_SOURCE_DIR}/src"
+        "${PROJECT_SOURCE_DIR}/src/engine"
+        "${PROJECT_SOURCE_DIR}/src/engine/debug"
+        "${PROJECT_SOURCE_DIR}/src/engine/physics"
+    )
+    target_link_libraries(test_freeze_powerup PRIVATE raylib)
+    add_test(NAME FreezePowerUpTest
+             COMMAND test_freeze_powerup
+             WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
              
 endif()

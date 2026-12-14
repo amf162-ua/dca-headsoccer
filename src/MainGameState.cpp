@@ -394,14 +394,19 @@ bool MainGameState::kickBall(Player& player, Body& targetBall)
         return false;
     }
 
-    float horizontalSpeed = 550.0f;
+    const int playerNumber = (&player == &player1) ? 1 : 2;
+    const bool hasSuperKick = powerUp.isActive(PowerUpType::SuperKick) &&
+                              powerUp.getOwner() == playerNumber;
+
+    float horizontalSpeed = hasSuperKick ? 880.0f : 550.0f;
+    float verticalSpeed   = hasSuperKick ? -460.0f : -380.0f;
     if (!player.isFacingRight)
     {
         horizontalSpeed = -horizontalSpeed;
     }
 
     // El power-up ya ralentiza el movimiento mediante ballDeltaTime.
-    targetBall.setVelocity(horizontalSpeed, -380.0f);
+    targetBall.setVelocity(horizontalSpeed, verticalSpeed);
     player.kickTimer = 0.0f;
     return true;
 }
@@ -684,13 +689,24 @@ void MainGameState::render()
         DrawCircleV(extraBall.getPosition(), extraBall.getRadius() - 4.0f, BLACK);
     }
 
-    // Pie Jugador 1: Siempre visible, se ilumina un poco al chutar
-    Color footColor1 = (player1.kickTimer > 0.0f) ? ORANGE : DARKGRAY;
-    DrawRectangleRec(player1.getFootRect(), footColor1);
+    const bool p1SuperKick = powerUp.isActive(PowerUpType::SuperKick) && powerUp.getOwner() == 1;
+    const bool p2SuperKick = powerUp.isActive(PowerUpType::SuperKick) && powerUp.getOwner() == 2;
 
-    // Pie Jugador 2: Siempre visible
-    Color footColor2 = (player2.kickTimer > 0.0f) ? ORANGE : DARKGRAY;
+    // Pie Jugador 1: Brilla en dorado/rojo si tiene Súper Patada, o naranja al chutar
+    Color footColor1 = (player1.kickTimer > 0.0f) ? ORANGE : (p1SuperKick ? GOLD : DARKGRAY);
+    DrawRectangleRec(player1.getFootRect(), footColor1);
+    if (p1SuperKick)
+    {
+        DrawRectangleLinesEx(player1.getFootRect(), 2.0f, RED);
+    }
+
+    // Pie Jugador 2
+    Color footColor2 = (player2.kickTimer > 0.0f) ? ORANGE : (p2SuperKick ? GOLD : DARKGRAY);
     DrawRectangleRec(player2.getFootRect(), footColor2);
+    if (p2SuperKick)
+    {
+        DrawRectangleLinesEx(player2.getFootRect(), 2.0f, RED);
+    }
 
     // Marcador (HUD)
     std::string scoreText = std::to_string(scoreP1) + "  -  " + std::to_string(scoreP2);
@@ -930,7 +946,6 @@ void MainGameState::renderGoal(const Goal& goal, bool flipHorizontal)
                    {0.0f, 0.0f}, 0.0f, WHITE);
 }
 
-// Dibujo que identifica a cada power-up dentro del círculo
 void MainGameState::renderPowerUpIcon(PowerUpType type, Vector2 position)
 {
     switch (type)
@@ -945,28 +960,36 @@ void MainGameState::renderPowerUpIcon(PowerUpType type, Vector2 position)
             DrawCircle((int)position.x - 6, (int)position.y + 3, 6.0f, WHITE);
             DrawCircle((int)position.x + 6, (int)position.y - 3, 6.0f, BLACK);
             break;
+        case PowerUpType::SuperKick:
+            // Bota / destello potente
+            DrawRectangle((int)position.x - 6, (int)position.y - 7, 6, 12, GOLD);
+            DrawRectangle((int)position.x - 6, (int)position.y + 1, 13, 5, WHITE);
+            break;
     }
 }
 
 void MainGameState::renderPowerUp()
 {
+    const Color hudPowerColor = darkSky ? GOLD : DARKPURPLE;
+
     if (powerUp.isAvailable())
     {
         Vector2 position = powerUp.getPosition();
         const PowerUpInfo& info = PowerUp::getInfo(powerUp.getType());
+        DrawCircleV(position, powerUp.getRadius() + 4.0f, Fade(info.color, 0.28f));
         DrawCircleV(position, powerUp.getRadius(), info.color);
         DrawCircleLinesV(position, powerUp.getRadius(), DARKPURPLE);
         renderPowerUpIcon(info.type, position);
 
         const char* message = TextFormat("Salta para recoger: %s", info.name);
-        DrawText(message, 540 - MeasureText(message, 18) / 2, 105, 18, DARKPURPLE);
+        DrawText(message, 540 - MeasureText(message, 18) / 2, 105, 18, hudPowerColor);
     }
 
     if (powerUp.getRemainingTime() > 0.0f)
     {
         const char* message = TextFormat("%s: %.1f s",
             PowerUp::getInfo(powerUp.getActiveType()).name, powerUp.getRemainingTime());
-        DrawText(message, 540 - MeasureText(message, 20) / 2, 105, 20, DARKPURPLE);
+        DrawText(message, 540 - MeasureText(message, 20) / 2, 105, 20, hudPowerColor);
     }
 }
 

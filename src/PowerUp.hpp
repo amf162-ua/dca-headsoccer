@@ -13,7 +13,8 @@ enum class PowerUpType
 {
     SlowBall,   // Ralentiza la pelota
     MultiBall,  // Aparece una segunda pelota
-    SuperKick   // El jugador que lo recoge chuta con mucha más potencia
+    SuperKick,   // El jugador que lo recoge chuta con mucha más potencia
+    FreezeOpponent // Congela al jugador contrario durante unos segundos
 };
 
 struct PowerUpInfo

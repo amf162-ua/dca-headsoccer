@@ -208,54 +208,72 @@ void MainGameState::handleInput()
         return;
     }
 
+    const bool freezeActive = powerUp.isActive(PowerUpType::FreezeOpponent);
+    const bool p1Frozen = freezeActive && powerUp.getOwner() == 2;
+    const bool p2Frozen = freezeActive && powerUp.getOwner() == 1;
+
     // Player 1
-    int direction1 = 0; // -1 izquierda, 1 derecha, 0 quieto
-    if (IsKeyDown(KEY_A))
+    if (p1Frozen)
     {
-        direction1 = -1;
+        vel1.x = 0.0f;
     }
-    else if (IsKeyDown(KEY_D))
+    else
     {
-        direction1 = 1;
-    }
-    moveHorizontally(vel1, direction1);
+        int direction1 = 0; // -1 izquierda, 1 derecha, 0 quieto
+        if (IsKeyDown(KEY_A))
+        {
+            direction1 = -1;
+        }
+        else if (IsKeyDown(KEY_D))
+        {
+            direction1 = 1;
+        }
+        moveHorizontally(vel1, direction1);
 
-    // Salto: Solo si presiona W Y está en el suelo
-    if (IsKeyPressed(KEY_W) && player1.isGrounded)
-    {
-        vel1.y = JUMP_SPEED;
-        player1.isGrounded = false; // Bloqueamos saltar en el aire
-    }
+        // Salto: Solo si presiona W Y está en el suelo
+        if (IsKeyPressed(KEY_W) && player1.isGrounded)
+        {
+            vel1.y = JUMP_SPEED;
+            player1.isGrounded = false; // Bloqueamos saltar en el aire
+        }
 
-    if (IsKeyPressed(KEY_SPACE) && player1.kickCooldown <= 0.0f)
-    {
-        player1.kickTimer = 0.18f;     // El pie saldrá durante 0.18 segundos
-        player1.kickCooldown = 0.35f;  // Hay que esperar 0.35s para volver a chutar
+        if (IsKeyPressed(KEY_SPACE) && player1.kickCooldown <= 0.0f)
+        {
+            player1.kickTimer = 0.18f;     // El pie saldrá durante 0.18 segundos
+            player1.kickCooldown = 0.35f;  // Hay que esperar 0.35s para volver a chutar
+        }
     }
 
     // Player 2
-    int direction2 = 0;
-    if (IsKeyDown(KEY_LEFT))
+    if (p2Frozen)
     {
-        direction2 = -1;
+        vel2.x = 0.0f;
     }
-    else if (IsKeyDown(KEY_RIGHT))
+    else
     {
-        direction2 = 1;
-    }
-    moveHorizontally(vel2, direction2);
+        int direction2 = 0;
+        if (IsKeyDown(KEY_LEFT))
+        {
+            direction2 = -1;
+        }
+        else if (IsKeyDown(KEY_RIGHT))
+        {
+            direction2 = 1;
+        }
+        moveHorizontally(vel2, direction2);
 
-    // Salto: Solo si presiona UP Y está en el suelo
-    if (IsKeyPressed(KEY_UP) && player2.isGrounded)
-    {
-        vel2.y = JUMP_SPEED;
-        player2.isGrounded = false; // Bloqueamos saltar en el aire
-    }
+        // Salto: Solo si presiona UP Y está en el suelo
+        if (IsKeyPressed(KEY_UP) && player2.isGrounded)
+        {
+            vel2.y = JUMP_SPEED;
+            player2.isGrounded = false; // Bloqueamos saltar en el aire
+        }
 
-    if (IsKeyPressed(KEY_L) && player2.kickCooldown <= 0.0f)
-    {
-        player2.kickTimer = 0.18f;
-        player2.kickCooldown = 0.35f;
+        if (IsKeyPressed(KEY_L) && player2.kickCooldown <= 0.0f)
+        {
+            player2.kickTimer = 0.18f;
+            player2.kickCooldown = 0.35f;
+        }
     }
 }
 
@@ -645,6 +663,25 @@ void MainGameState::render()
     renderPlayer(player1);
     renderPlayer(player2);
 
+    const bool freezeActive = powerUp.isActive(PowerUpType::FreezeOpponent);
+    if (freezeActive)
+    {
+        const Player& frozenPlayer = (powerUp.getOwner() == 1) ? player2 : player1;
+        Rectangle iceBox = frozenPlayer.body.getRect();
+        iceBox.x -= 4.0f;
+        iceBox.y -= 4.0f;
+        iceBox.width += 8.0f;
+        iceBox.height += 8.0f;
+
+        DrawRectangleRounded(iceBox, 0.2f, 6, Fade({ 110, 225, 255, 255 }, 0.45f));
+        DrawRectangleRoundedLinesEx(iceBox, 0.2f, 6, 2.5f, { 210, 248, 255, 255 });
+        // Destellos diagonales de hielo
+        DrawLineEx({ iceBox.x + 8.0f, iceBox.y + 14.0f },
+                   { iceBox.x + 22.0f, iceBox.y + 6.0f }, 2.0f, WHITE);
+        DrawLineEx({ iceBox.x + iceBox.width - 24.0f, iceBox.y + iceBox.height - 10.0f },
+                   { iceBox.x + iceBox.width - 8.0f, iceBox.y + iceBox.height - 20.0f }, 2.0f, WHITE);
+    }
+
     const Vector2 ballPos = ball.getPosition();
     const float r = ball.getRadius();
 
@@ -964,6 +1001,13 @@ void MainGameState::renderPowerUpIcon(PowerUpType type, Vector2 position)
             // Bota / destello potente
             DrawRectangle((int)position.x - 6, (int)position.y - 7, 6, 12, GOLD);
             DrawRectangle((int)position.x - 6, (int)position.y + 1, 13, 5, WHITE);
+            break;
+        case PowerUpType::FreezeOpponent:
+            // Copo de nieve / cristal de hielo
+            DrawLineEx({ position.x - 8.0f, position.y }, { position.x + 8.0f, position.y }, 2.5f, WHITE);
+            DrawLineEx({ position.x, position.y - 8.0f }, { position.x, position.y + 8.0f }, 2.5f, WHITE);
+            DrawLineEx({ position.x - 5.5f, position.y - 5.5f }, { position.x + 5.5f, position.y + 5.5f }, 2.0f, WHITE);
+            DrawLineEx({ position.x - 5.5f, position.y + 5.5f }, { position.x + 5.5f, position.y - 5.5f }, 2.0f, WHITE);
             break;
     }
 }

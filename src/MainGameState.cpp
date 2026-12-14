@@ -116,8 +116,10 @@ void MainGameState::init()
         this->grassTexture = ResourcesManager::instance().getTexture(stadiumInfo.grassSprite);
     }
     this->crowd.init(stadiumInfo.crowdZones, stadiumInfo.crowdZoneCount,
-                     stadiumInfo.crowdShirts, stadiumInfo.crowdShirtCount,
-                     stadiumInfo.crowdBaseSprite, stadiumInfo.crowdShirtSprite);
+                  stadiumInfo.crowdShirts, stadiumInfo.crowdShirtCount,
+                  stadiumInfo.crowdBaseSprite, stadiumInfo.crowdShirtSprite,
+                  stadiumInfo.crowdAltBaseSprite, stadiumInfo.crowdAltShirtSprite,
+                  stadiumInfo.crowdOccupancy, stadiumInfo.crowdMinGap, stadiumInfo.crowdMaxGap);
     this->icyGround = stadiumInfo.icyGround;
     this->darkSky = stadiumInfo.darkSky;
 
@@ -633,14 +635,47 @@ void MainGameState::render()
     renderPowerUp();
 
     // Jugadores y Pelota
+    // Jugadores y Pelota
+// Jugadores y Pelota
     renderPlayer(player1);
     renderPlayer(player2);
-    Color ballColor = BLACK;
+
+    const Vector2 ballPos = ball.getPosition();
+    const float r = ball.getRadius();
+
     if (powerUp.isActive(PowerUpType::SlowBall))
     {
-        ballColor = DARKPURPLE;
+        DrawCircleV(ballPos, r, DARKPURPLE);
+        DrawCircleLinesV(ballPos, r, VIOLET);
     }
-    DrawCircleV(ball.getPosition(), ball.getRadius(), ballColor);
+    else if (this->stadium == StadiumId::Lunar)
+    {
+        // Bola de plasma morada/rosa neón con halo y núcleo brillante
+        const float pulse = 1.0f + 0.08f * std::sin(static_cast<float>(GetTime()) * 10.0f);
+        DrawCircleV(ballPos, r * 1.25f * pulse, Fade({ 235, 65, 215, 255 }, 0.25f));
+        DrawCircleV(ballPos, r, { 135, 25, 195, 255 });
+        DrawCircleV(ballPos, r * 0.72f, { 245, 70, 210, 255 });
+
+        // Nodos de plasma orbitando alrededor del núcleo
+        const float spin = ballPos.x * 0.05f + static_cast<float>(GetTime()) * 4.0f;
+        for (int i = 0; i < 3; ++i)
+        {
+            float angle = spin + i * 2.094f;
+            Vector2 spark = {
+                ballPos.x + std::cos(angle) * (r * 0.55f),
+                ballPos.y + std::sin(angle) * (r * 0.55f)
+            };
+            DrawCircleV(spark, r * 0.20f, { 255, 185, 245, 240 });
+        }
+
+        // Núcleo incandescente y borde rosa eléctrico
+        DrawCircleV(ballPos, r * 0.34f, { 255, 235, 255, 255 });
+        DrawCircleLinesV(ballPos, r, { 255, 110, 235, 255 });
+    }
+    else
+    {
+        DrawCircleV(ballPos, r, BLACK);
+    }
     if (multiBall.isActive())
     {
         // El borde naranja la distingue de la pelota original
@@ -782,6 +817,96 @@ void MainGameState::renderField()
         DrawRectangle(0, (int)GROUND_Y, (int)FIELD_WIDTH, 120, GREEN);
         DrawLine(0, (int)GROUND_Y, (int)FIELD_WIDTH, (int)GROUND_Y, DARKGREEN);
     }
+
+    if (this->stadium == StadiumId::Lunar)
+ {
+     // Paleta integrada con los grises azulados y paneles de moon_background.png
+     const Color hullDark    = { 28, 34, 48, 255 };
+     const Color hullMid     = { 46, 55, 74, 255 };
+     const Color hullLight   = { 78, 92, 118, 255 };
+     const Color hullTrim    = { 125, 145, 178, 255 };
+     const Color domeGlass   = { 70, 165, 235, 32 };
+     const Color domeFrame   = { 105, 195, 255, 140 };
+     const Color neonCyan    = { 80, 220, 255, 220 };
+     const Color stepLight   = { 255, 200, 90, 180 };
+
+     // 1. Cúpula presurizada trasera (techo transparente de la grada espacial)
+     DrawRectangle(250, 326, 580, 24, domeGlass);
+     DrawLine(250, 326, 830, 326, domeFrame);
+     DrawLine(220, 350, 250, 326, domeFrame);
+     DrawLine(860, 350, 830, 326, domeFrame);
+     // Nervios estructurales de la cúpula
+     for (int ribX = 330; ribX <= 750; ribX += 105)
+     {
+         DrawLine(ribX, 326, ribX, 350, domeFrame);
+     }
+
+     // 2. Torres laterales de iluminación y antenas con balizas parpadeantes
+     const int towersX[2] = { 92, 968 };
+     const bool blink = (static_cast<int>(GetTime() * 2.5) % 2) == 0;
+     for (int i = 0; i < 2; ++i)
+     {
+         int tx = towersX[i];
+         // Mástil metálico
+         DrawRectangle(tx, 340, 20, 196, hullDark);
+         DrawRectangleLines(tx, 340, 20, 196, hullLight);
+         // Antena superior
+         DrawLine(tx + 10, 314, tx + 10, 340, hullTrim);
+         DrawCircle(tx + 10, 312, 4.0f, blink ? RED : MAROON);
+         if (blink)
+         {
+             DrawCircle(tx + 10, 312, 8.0f, Fade(RED, 0.3f));
+         }
+         // Foco del estadio apuntando al campo
+         DrawRectangle(tx + 3, 346, 14, 10, hullTrim);
+         DrawRectangle(tx + 5, 348, 10, 6, { 220, 245, 255, 255 });
+     }
+
+     // 3. Cuatro niveles escalonados de grada con bisel superior iluminado
+     const struct Tier { int x, y, w, h; } tiers[4] = {
+         { 215, 350, 650, 40 },
+         { 170, 390, 740, 40 },
+         { 130, 430, 820, 40 },
+         { 98,  470, 884, 46 }
+     };
+
+     for (int t = 0; t < 4; ++t)
+     {
+         const Tier& tr = tiers[t];
+         Color body = (t % 2 == 0) ? hullDark : hullMid;
+         DrawRectangle(tr.x, tr.y, tr.w, tr.h, body);
+         // Borde superior iluminado (efecto 3D pixel-art)
+         DrawRectangle(tr.x, tr.y, tr.w, 3, hullTrim);
+         // Paneles verticales decorativos
+         for (int px = tr.x + 40; px < tr.x + tr.w - 30; px += 70)
+         {
+             DrawLine(px, tr.y + 4, px, tr.y + tr.h - 2, hullLight);
+         }
+         // Barandilla de energía cian en el frente de cada nivel
+         DrawLine(tr.x, tr.y + tr.h - 10, tr.x + tr.w, tr.y + tr.h - 10, neonCyan);
+     }
+
+     // 4. Pasillo central de escaleras (separa Ala Izquierda y Ala Derecha)
+     DrawRectangle(522, 350, 36, 166, { 22, 26, 36, 255 });
+     DrawLine(522, 350, 522, 516, hullTrim);
+     DrawLine(558, 350, 558, 516, hullTrim);
+     for (int sy = 358; sy < 512; sy += 10)
+     {
+         DrawRectangle(525, sy, 30, 3, hullLight);
+         // Luces guía en los bordes de los escalones
+         DrawPixel(524, sy, stepLight);
+         DrawPixel(555, sy, stepLight);
+     }
+
+     // 5. Zócalo inferior estilo módulo lunar (a juego con el borde inferior de moon_background.png)
+     DrawRectangle(92, 516, 896, 18, hullMid);
+     DrawRectangleLines(92, 516, 896, 18, hullTrim);
+     for (int bx = 120; bx <= 920; bx += 100)
+     {
+         DrawRectangle(bx, 522, 48, 6, hullDark);
+         DrawLine(bx + 6, 525, bx + 42, 525, neonCyan);
+     }
+ }
 }
 
 // Dibuja la red y el larguero estirando cada textura sobre su rectángulo del juego.

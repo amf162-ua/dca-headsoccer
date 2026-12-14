@@ -20,7 +20,9 @@ class Crowd
         // Coloca aficionados en las zonas de grada (coordenadas de pantalla).
         // Si no hay zonas, el estadio se queda sin público y no se carga nada.
         void init(const Rectangle* zones, int zoneCount, const Color* shirtColors, int colorCount,
-                  const char* baseSprite, const char* shirtSprite); // Sprites del público (personas, pingüinos...)
+                  const char* baseSprite, const char* shirtSprite,
+                  const char* altBaseSprite = nullptr, const char* altShirtSprite = nullptr,
+                  int occupancyPercent = 55, float minSeatGap = 9.0f, float maxSeatGap = 16.0f);// Sprites del público (personas, pingüinos...)
 
         // celebrating = true mientras se muestra el cartel de gol
         void update(float deltaTime, bool celebrating);
@@ -33,11 +35,15 @@ class Crowd
             Color shirt;
             float phase;      // Desfase para que no se muevan todos a la vez
             float excitement; // 0..1: cuánto se anima este aficionado
+            bool isAlt = false;
         };
 
         std::vector<Spectator> spectators;
         Texture2D baseTexture{};
         Texture2D shirtTexture{};
+        Texture2D altBaseTexture{};
+        Texture2D altShirtTexture{};
+        bool hasAltSprites = false;
         float time = 0.0f;
         float celebrationTime = 0.0f; // Tiempo que lleva celebrando un gol
         bool celebrating = false;

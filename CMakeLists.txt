@@ -82,3 +82,31 @@ if(UNIX AND NOT EMSCRIPTEN)
         DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
     )
 endif()
+
+# ==========================================
+# PRUEBAS AUTOMÁTICAS (CTest)
+# ==========================================
+option(ENABLE_TESTS "Compilar pruebas automáticas" ON)
+
+if(ENABLE_TESTS)
+    enable_testing()
+
+    # Excluimos main.cpp para poder enlazar los módulos del juego con cada test
+    list(FILTER SOURCES EXCLUDE REGEX ".*main\\.cpp$")
+
+    add_executable(test_lunar_crowd tests/test_lunar_crowd.cpp ${SOURCES})
+
+    target_include_directories(test_lunar_crowd PRIVATE
+        "${PROJECT_SOURCE_DIR}/src"
+        "${PROJECT_SOURCE_DIR}/src/engine"
+        "${PROJECT_SOURCE_DIR}/src/engine/debug"
+        "${PROJECT_SOURCE_DIR}/src/engine/physics"
+    )
+
+    target_link_libraries(test_lunar_crowd PRIVATE raylib)
+
+    # Ejecutamos el test en bin/<Config> donde POST_BUILD ya copió assets/
+    add_test(NAME LunarCrowdTest
+             COMMAND test_lunar_crowd
+             WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
+endif()

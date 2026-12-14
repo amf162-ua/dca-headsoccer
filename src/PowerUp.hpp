@@ -4,15 +4,16 @@
 
 /*
     Tipos de power-up. Para añadir uno nuevo:
-      1. Añadir aquí su valor.
-      2. Añadir su fila en la tabla POWER_UPS de PowerUp.cpp (nombre, duración y color).
-      3. Dibujar su icono en MainGameState::renderPowerUpIcon (el compilador avisa si falta).
-      4. Aplicar su efecto donde toque preguntando powerUp.isActive(PowerUpType::...).
+1. Añadir aquí su valor.
+2. Añadir su fila en la tabla POWER_UPS de PowerUp.cpp (nombre, duración y color).
+3. Dibujar su icono en MainGameState::renderPowerUpIcon (el compilador avisa si falta).
+4. Aplicar su efecto donde toque preguntando powerUp.isActive(PowerUpType::...).
 */
 enum class PowerUpType
 {
-    SlowBall,  // Ralentiza la pelota
-    MultiBall  // Aparece una segunda pelota
+    SlowBall,   // Ralentiza la pelota
+    MultiBall,  // Aparece una segunda pelota
+    SuperKick   // El jugador que lo recoge chuta con mucha más potencia
 };
 
 struct PowerUpInfo
@@ -51,8 +52,11 @@ class PowerUp
 
     private:
         void chooseRandomType();
+        void spawnFloating();
 
         Vector2 position;
+        float velocityX;
+        float floatTimer;
         float radius;
         bool available;
         float respawnTimer;

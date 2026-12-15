@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <raylib.h>
 
+#include "Theme.hpp"
 #include "debug/DebugDraw.hpp"
 #include "physics/PhysicsGeometry.hpp"
 
@@ -42,8 +43,8 @@ namespace
     enum PauseOption { PAUSE_CONTINUE = 0, PAUSE_FORFEIT_P1, PAUSE_FORFEIT_P2, PAUSE_OPTION_COUNT };
     const char* const PAUSE_LABELS[PAUSE_OPTION_COUNT] = {
         "CONTINUAR",
-        "ABANDONA JUGADOR 1 (ROJO)",
-        "ABANDONA JUGADOR 2 (AZUL)"
+        "ABANDONA EL JUGADOR 1",
+        "ABANDONA EL JUGADOR 2"
     };
     const float PAUSE_OPTION_WIDTH = 440.0f;
     const float PAUSE_OPTION_HEIGHT = 52.0f;
@@ -101,7 +102,7 @@ void MainGameState::init()
     // Las texturas se cargan una vez al empezar la partida, no cada fotograma.
     this->player1.texture = ResourcesManager::instance().getPlayerTexture(1);
     this->player2.texture = ResourcesManager::instance().getPlayerTexture(2);
-    this->hudFont = ResourcesManager::instance().getFont("fonts/DejaVuSans.ttf");
+    this->ballTexture = ResourcesManager::instance().getTexture("sprites/ball.png");
     this->goalNetTexture = ResourcesManager::instance().getTexture("sprites/goal_net.png");
     this->goalCrossbarTexture = ResourcesManager::instance().getTexture("sprites/goal_crossbar.png");
 
@@ -121,7 +122,6 @@ void MainGameState::init()
                   stadiumInfo.crowdAltBaseSprite, stadiumInfo.crowdAltShirtSprite,
                   stadiumInfo.crowdOccupancy, stadiumInfo.crowdMinGap, stadiumInfo.crowdMaxGap);
     this->icyGround = stadiumInfo.icyGround;
-    this->darkSky = stadiumInfo.darkSky;
 
     // Reseteamos el marcador
     this->rules.reset();
@@ -611,7 +611,7 @@ bool MainGameState::checkGoal(const Body& scoringBall)
         this->rules.addGoal(2);
         this->goalBannerTimer = 1.5f;
         this->goalBannerText = "¡GOL DEL JUGADOR 2!";
-        this->goalBannerColor = BLUE;
+        this->goalBannerColor = Theme::PLAYER_2;
         std::cout << "¡GOL DEL JUGADOR 2! Marcador: " << rules.getScoreP1() << " - " << rules.getScoreP2() << std::endl;
         return true;
     }
@@ -620,7 +620,7 @@ bool MainGameState::checkGoal(const Body& scoringBall)
         this->rules.addGoal(1);
         this->goalBannerTimer = 1.5f;
         this->goalBannerText = "¡GOL DEL JUGADOR 1!";
-        this->goalBannerColor = RED;
+        this->goalBannerColor = Theme::PLAYER_1;
         std::cout << "¡GOL DEL JUGADOR 1! Marcador: " << rules.getScoreP1() << " - " << rules.getScoreP2() << std::endl;
         return true;
     }
@@ -683,8 +683,8 @@ void MainGameState::render()
 
     if (powerUp.isActive(PowerUpType::SlowBall))
     {
-        DrawCircleV(ballPos, r, DARKPURPLE);
-        DrawCircleLinesV(ballPos, r, VIOLET);
+        DrawCircleV(ballPos, r + 3.0f, Fade(VIOLET, 0.6f));
+        renderBallSprite(ballPos, { 205, 165, 255, 255 }); // Pelota lenta: teñida de violeta
     }
     else if (this->stadium == StadiumId::Lunar)
     {
@@ -712,14 +712,14 @@ void MainGameState::render()
     }
     else
     {
-        DrawCircleV(ballPos, r, BLACK);
+        renderBallSprite(ballPos, WHITE);
     }
     if (multiBall.isActive())
     {
         // El borde naranja la distingue de la pelota original
         const Body& extraBall = multiBall.getBall();
-        DrawCircleV(extraBall.getPosition(), extraBall.getRadius(), ORANGE);
-        DrawCircleV(extraBall.getPosition(), extraBall.getRadius() - 4.0f, BLACK);
+        DrawCircleV(extraBall.getPosition(), extraBall.getRadius() + 3.0f, ORANGE);
+        renderBallSprite(extraBall.getPosition(), WHITE);
     }
 
     const bool p1SuperKick = powerUp.isActive(PowerUpType::SuperKick) && powerUp.getOwner() == 1;
@@ -741,46 +741,16 @@ void MainGameState::render()
         DrawRectangleLinesEx(player2.getFootRect(), 2.0f, RED);
     }
 
-    // Marcador (HUD)
-    std::string scoreText = std::to_string(rules.getScoreP1()) + "  -  " + std::to_string(rules.getScoreP2());
-    const float scoreFontSize = 40.0f;
-    const float textSpacing = 1.0f;
-    Vector2 scoreSize = MeasureTextEx(hudFont, scoreText.c_str(), scoreFontSize, textSpacing);
-    DrawTextEx(hudFont, scoreText.c_str(),
-               {540.0f - (scoreSize.x / 2.0f), 25.0f},
-               scoreFontSize, textSpacing, darkSky ? WHITE : BLACK); // Blanco si el cielo es oscuro
-
-    int minutes = (int)rules.getTimeLeft() / 60;
-    int seconds = (int)rules.getTimeLeft() % 60;
-    char timerBuffer[16];
-    snprintf(timerBuffer, sizeof(timerBuffer), "%02d:%02d", minutes, seconds);
-
-    Color timerColor = (rules.getTimeLeft() <= 10.0f) ? RED : (darkSky ? LIGHTGRAY : DARKGRAY); // Se pone rojo en los últimos 10 segundos
-    const float timerFontSize = 30.0f;
-    Vector2 timerSize = MeasureTextEx(hudFont, timerBuffer, timerFontSize, textSpacing);
-    DrawTextEx(hudFont, timerBuffer,
-               {540.0f - (timerSize.x / 2.0f), 65.0f},
-               timerFontSize, textSpacing, timerColor);
+    renderHud();
 
     if (debugEnabled)
     {
         renderDebug();
     }
 
-    // Cartel temporal de ¡GOL!
     if (this->goalBannerTimer > 0.0f)
     {
-        int bannerFontSize = 45;
-        int bannerTextWidth = MeasureText(this->goalBannerText.c_str(), bannerFontSize);
-        int bannerX = 540 - (bannerTextWidth / 2);
-        int bannerY = 270;
-
-        // Recuadro semitransparente con borde del color del goleador
-        DrawRectangle(bannerX - 40, bannerY - 15, bannerTextWidth + 80, 75, Fade(BLACK, 0.75f));
-        DrawRectangleLines(bannerX - 40, bannerY - 15, bannerTextWidth + 80, 75, this->goalBannerColor);
-
-        // Texto del gol
-        DrawText(this->goalBannerText.c_str(), bannerX, bannerY, bannerFontSize, this->goalBannerColor);
+        renderGoalBanner();
     }
 
     if (paused)
@@ -791,44 +761,88 @@ void MainGameState::render()
     EndDrawing();
 }
 
+// Marcador, reloj y aviso del power-up. El panel lleva su propio fondo,
+// así que se lee igual en todos los estadios.
+void MainGameState::renderHud()
+{
+    const Color accent = Stadiums::get(stadium).accent;
+
+    Theme::panel({ 320.0f, 18.0f, 440.0f, 78.0f });
+    DrawRectangle(332, 30, 64, 54, Theme::PLAYER_1);
+    DrawRectangle(684, 30, 64, 54, Theme::PLAYER_2);
+    Theme::textCentered("J1", 364.0f, 33.0f, 46.0f, WHITE);
+    Theme::textCentered("J2", 716.0f, 33.0f, 46.0f, WHITE);
+    Theme::textCentered(std::to_string(rules.getScoreP1()), 434.0f, 22.0f, 72.0f, Theme::TEXT);
+    Theme::textCentered(std::to_string(rules.getScoreP2()), 646.0f, 22.0f, 72.0f, Theme::TEXT);
+
+    const int timeLeft = (int)rules.getTimeLeft();
+    const Color timerColor = (rules.getTimeLeft() <= 10.0f) ? RED : accent; // Rojo en los últimos 10 segundos
+    Theme::textCentered(TextFormat("%02d:%02d", timeLeft / 60, timeLeft % 60),
+                        Theme::CENTER_X, 32.0f, 50.0f, timerColor);
+
+    // Aviso: el efecto en marcha o, si no hay, el objeto que se puede recoger
+    std::string notice;
+    Color noticeColor = Theme::EDGE;
+    if (powerUp.getRemainingTime() > 0.0f)
+    {
+        const PowerUpInfo& info = PowerUp::getInfo(powerUp.getActiveType());
+        notice = TextFormat("%s  %.1f s", info.name, powerUp.getRemainingTime());
+        noticeColor = info.color;
+    }
+    else if (powerUp.isAvailable())
+    {
+        const PowerUpInfo& info = PowerUp::getInfo(powerUp.getType());
+        notice = TextFormat("Salta para recoger: %s", info.name);
+        noticeColor = info.color;
+    }
+    if (!notice.empty())
+    {
+        const float size = 28.0f;
+        const float width = Theme::textWidth(notice, size) + 48.0f;
+        Theme::panel({ Theme::CENTER_X - width / 2.0f, 106.0f, width, 38.0f }, noticeColor);
+        Theme::textCentered(notice, Theme::CENTER_X, 111.0f, size, Theme::TEXT);
+    }
+}
+
+// Cartel temporal de ¡GOL!, con el color del goleador
+void MainGameState::renderGoalBanner()
+{
+    const float size = 68.0f;
+    const float width = Theme::textWidth(goalBannerText, size) + 80.0f;
+    Theme::panel({ Theme::CENTER_X - width / 2.0f, 250.0f, width, 100.0f }, WHITE, goalBannerColor);
+    Theme::textCentered(goalBannerText, Theme::CENTER_X, 266.0f, size, WHITE);
+}
+
+// La pelota gira según avanza por el campo
+void MainGameState::renderBallSprite(Vector2 position, Color tint)
+{
+    const float diameter = ball.getRadius() * 2.0f;
+    const float rotation = position.x / ball.getRadius() * RAD2DEG;
+    DrawTexturePro(ballTexture,
+                   { 0.0f, 0.0f, (float)ballTexture.width, (float)ballTexture.height },
+                   { position.x, position.y, diameter, diameter },
+                   { diameter / 2.0f, diameter / 2.0f }, rotation, tint);
+}
+
 // Menú de pausa encima del partido congelado
 void MainGameState::renderPauseMenu()
 {
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.6f));
+    Theme::dimScreen(0.72f);
+    Theme::panel({ Theme::CENTER_X - 280.0f, 170.0f, 560.0f, 390.0f });
+    Theme::textCentered("PAUSA", Theme::CENTER_X, 184.0f, 70.0f, Theme::TEXT);
+    Theme::textCentered("Quien abandona pierde el partido", Theme::CENTER_X, 254.0f, 28.0f, Theme::TEXT_MUTED);
 
-    const Rectangle panel = { 540.0f - 280.0f, 170.0f, 560.0f, 380.0f };
-    DrawRectangleRounded(panel, 0.08f, 12, { 14, 23, 43, 240 });
-    DrawRectangleRoundedLinesEx(panel, 0.08f, 12, 3.0f, Fade(WHITE, 0.25f));
-
-    const float titleSize = 46.0f;
-    const Vector2 titleMeasure = MeasureTextEx(hudFont, "PAUSA", titleSize, 2.0f);
-    DrawTextEx(hudFont, "PAUSA", { 540.0f - titleMeasure.x / 2.0f, 200.0f }, titleSize, 2.0f, WHITE);
-
-    const char* hint = "Quien abandona pierde el partido";
-    DrawText(hint, 540 - MeasureText(hint, 18) / 2, 258, 18, Fade(WHITE, 0.7f));
-
-    const Color optionColors[PAUSE_OPTION_COUNT] = { { 92, 220, 126, 255 }, RED, BLUE };
+    const Color optionColors[PAUSE_OPTION_COUNT] = {
+        Stadiums::get(stadium).accent, Theme::PLAYER_1, Theme::PLAYER_2
+    };
     for (int option = 0; option < PAUSE_OPTION_COUNT; ++option)
     {
-        const Rectangle bounds = pauseOptionBounds(option);
-        const bool selected = option == pauseSelection;
-
-        DrawRectangleRounded(bounds, 0.3f, 10,
-                             selected ? optionColors[option] : Fade(optionColors[option], 0.25f));
-        if (selected)
-        {
-            DrawRectangleRoundedLinesEx(bounds, 0.3f, 10, 3.0f, WHITE);
-        }
-
-        const int fontSize = 22;
-        DrawText(PAUSE_LABELS[option],
-                 540 - MeasureText(PAUSE_LABELS[option], fontSize) / 2,
-                 static_cast<int>(bounds.y + (bounds.height - fontSize) / 2.0f),
-                 fontSize, selected ? WHITE : Fade(WHITE, 0.75f));
+        Theme::button(pauseOptionBounds(option), PAUSE_LABELS[option],
+                      optionColors[option], option == pauseSelection);
     }
 
-    const char* controls = "ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR";
-    DrawText(controls, 540 - MeasureText(controls, 16) / 2, 520, 16, Fade(WHITE, 0.6f));
+    Theme::textCentered("ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR",
+                        Theme::CENTER_X, 514.0f, 24.0f, Theme::TEXT_MUTED);
 }
 
 void MainGameState::renderPlayer(const Player& player)
@@ -1010,8 +1024,6 @@ void MainGameState::renderPowerUpIcon(PowerUpType type, Vector2 position)
 
 void MainGameState::renderPowerUp()
 {
-    const Color hudPowerColor = darkSky ? GOLD : DARKPURPLE;
-
     if (powerUp.isAvailable())
     {
         Vector2 position = powerUp.getPosition();
@@ -1020,16 +1032,6 @@ void MainGameState::renderPowerUp()
         DrawCircleV(position, powerUp.getRadius(), info.color);
         DrawCircleLinesV(position, powerUp.getRadius(), DARKPURPLE);
         renderPowerUpIcon(info.type, position);
-
-        const char* message = TextFormat("Salta para recoger: %s", info.name);
-        DrawText(message, 540 - MeasureText(message, 18) / 2, 105, 18, hudPowerColor);
-    }
-
-    if (powerUp.getRemainingTime() > 0.0f)
-    {
-        const char* message = TextFormat("%s: %.1f s",
-            PowerUp::getInfo(powerUp.getActiveType()).name, powerUp.getRemainingTime());
-        DrawText(message, 540 - MeasureText(message, 20) / 2, 105, 20, hudPowerColor);
     }
 }
 

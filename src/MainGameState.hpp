@@ -8,6 +8,7 @@ extern "C" {
 #include "physics/collision.hpp"
 #include "PowerUp.hpp"
 #include "MultiBall.hpp"
+#include "MatchRules.hpp"
 #include "ResourcesManager.hpp"
 #include "Stadium.hpp"
 #include "Crowd.hpp"
@@ -63,10 +64,7 @@ class MainGameState : public GameState
         Goal goalP1;
         Goal goalP2;
 
-        int scoreP1;
-        int scoreP2;
-
-        float matchTimer; // Temporizador del partido
+        MatchRules rules; // Marcador y tiempo del partido
         Font hudFont{};
         Texture2D goalNetTexture{};      // Red de la portería (dibujada para la portería izquierda)
         Texture2D goalCrossbarTexture{}; // Larguero

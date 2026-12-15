@@ -2,6 +2,7 @@
 #include <MainGameState.hpp>
 #include <MenuState.hpp>
 #include <StateMachine.hpp>
+#include <MatchRules.hpp>
 
 // Evaluamos el resultado del partido directamente en el constructor
 GameOverState::GameOverState(int score1, int score2, StadiumId stadium, int forfeitWinner)
@@ -16,11 +17,10 @@ GameOverState::GameOverState(int score1, int score2, StadiumId stadium, int forf
         return;
     }
 
-    if (finalScoreP1 > finalScoreP2) {
-        winner = 1;
+    winner = MatchRules::winnerFor(finalScoreP1, finalScoreP2);
+    if (winner == 1) {
         winnerMessage = "¡GANADOR: JUGADOR 1 (ROJO)!";
-    } else if (finalScoreP2 > finalScoreP1) {
-        winner = 2;
+    } else if (winner == 2) {
         winnerMessage = "¡GANADOR: JUGADOR 2 (AZUL)!";
     } else {
         winnerMessage = "¡EMPATE TÉCNICO!";

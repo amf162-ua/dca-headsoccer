@@ -88,50 +88,40 @@ endif()
 # ==========================================
 option(ENABLE_TESTS "Compilar pruebas automáticas" ON)
 
-if(ENABLE_TESTS)
+if(ENABLE_TESTS AND NOT EMSCRIPTEN)
     enable_testing()
 
-    # Excluimos main.cpp para poder enlazar los módulos del juego con cada test
-    list(FILTER SOURCES EXCLUDE REGEX ".*main\\.cpp$")
-
-    add_executable(test_lunar_crowd tests/test_lunar_crowd.cpp ${SOURCES})
-
-    target_include_directories(test_lunar_crowd PRIVATE
+    # Código del juego sin main.cpp: se compila una sola vez y lo comparten todos los tests
+    set(TEST_SOURCES ${SOURCES})
+    list(FILTER TEST_SOURCES EXCLUDE REGEX ".*main\\.cpp$")
+    add_library(game_core STATIC ${TEST_SOURCES})
+    target_include_directories(game_core PUBLIC
         "${PROJECT_SOURCE_DIR}/src"
         "${PROJECT_SOURCE_DIR}/src/engine"
         "${PROJECT_SOURCE_DIR}/src/engine/debug"
         "${PROJECT_SOURCE_DIR}/src/engine/physics"
     )
+    target_link_libraries(game_core PUBLIC raylib)
+    if(MSVC)
+        target_compile_options(game_core PUBLIC /utf-8)
+    endif()
 
-    target_link_libraries(test_lunar_crowd PRIVATE raylib)
+    # Para añadir un test: add_game_test(<nombre en CTest> <fichero de tests/ sin .cpp>)
+    function(add_game_test test_name test_file)
+        add_executable(${test_file} tests/${test_file}.cpp)
+        target_link_libraries(${test_file} PRIVATE game_core)
+        # Los tests usan assert(): en Release hay que quitar NDEBUG o no comprobarían nada
+        target_compile_options(${test_file} PRIVATE $<IF:$<CXX_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>)
+        # Se ejecutan en bin/<Config>, donde POST_BUILD ya copió assets/
+        add_test(NAME ${test_name} COMMAND ${test_file}
+                 WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
+    endfunction()
 
-    # Ejecutamos el test en bin/<Config> donde POST_BUILD ya copió assets/
-    add_test(NAME LunarCrowdTest
-             COMMAND test_lunar_crowd
-             WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
-    
-    add_executable(test_super_kick tests/test_super_kick.cpp ${SOURCES})
-    target_include_directories(test_super_kick PRIVATE
-        "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/src/engine"
-        "${PROJECT_SOURCE_DIR}/src/engine/debug"
-        "${PROJECT_SOURCE_DIR}/src/engine/physics"
-    )
-    target_link_libraries(test_super_kick PRIVATE raylib)
-    add_test(NAME SuperKickTest
-             COMMAND test_super_kick
-             WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
-    
-    add_executable(test_freeze_powerup tests/test_freeze_powerup.cpp ${SOURCES})
-    target_include_directories(test_freeze_powerup PRIVATE
-        "${PROJECT_SOURCE_DIR}/src"
-        "${PROJECT_SOURCE_DIR}/src/engine"
-        "${PROJECT_SOURCE_DIR}/src/engine/debug"
-        "${PROJECT_SOURCE_DIR}/src/engine/physics"
-    )
-    target_link_libraries(test_freeze_powerup PRIVATE raylib)
-    add_test(NAME FreezePowerUpTest
-             COMMAND test_freeze_powerup
-             WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
-             
+    add_game_test(MatchRulesTest       MatchRulesTest)
+    add_game_test(PowerUpTest          PowerUpTest)
+    add_game_test(MultiBallTest        MultiBallTest)
+    add_game_test(SuperKickTest        test_super_kick)
+    add_game_test(FreezePowerUpTest    test_freeze_powerup)
+    add_game_test(LunarCrowdTest       test_lunar_crowd)
+    add_game_test(ResourcesManagerTest ResourcesManagerTest)
 endif()

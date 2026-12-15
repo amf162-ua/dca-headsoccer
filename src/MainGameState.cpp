@@ -60,7 +60,7 @@ namespace
 
 // Constructor: Inicializamos el marcador a 0
 MainGameState::MainGameState(StadiumId stadium)
-    : scoreP1(0), scoreP2(0), stadium(stadium), goalBannerTimer(0.0f),
+    : stadium(stadium), goalBannerTimer(0.0f),
       goalBannerText(""), goalBannerColor(BLACK), debugEnabled(false),
       trajectoryEnabled(false), lastDeltaTime(1.0f / 60.0f)
 {
@@ -124,9 +124,7 @@ void MainGameState::init()
     this->darkSky = stadiumInfo.darkSky;
 
     // Reseteamos el marcador
-    this->scoreP1 = 0;
-    this->scoreP2 = 0;
-    this->matchTimer = 90.0f;
+    this->rules.reset();
 
     // Cuerpos fisicos
     // Pelota: DYNAMIC, le afectan los choques
@@ -349,7 +347,7 @@ void MainGameState::choosePauseOption(int option)
 
     const int winner = (option == PAUSE_FORFEIT_P1) ? 2 : 1;
     this->state_machine->add_state(
-        std::make_unique<GameOverState>(scoreP1, scoreP2, stadium, winner), true);
+        std::make_unique<GameOverState>(rules.getScoreP1(), rules.getScoreP2(), stadium, winner), true);
 }
 
 // Colisión del jugador con el suelo y con los bordes de la pantalla
@@ -454,12 +452,10 @@ void MainGameState::update(float deltaTime)
         return; // Durante el cartel de gol se pausa la simulación
     }
 
-    this->matchTimer -= deltaTime;
-    if (this->matchTimer <= 0.0f)
+    if (this->rules.update(deltaTime))
     {
-        this->matchTimer = 0.0f;
         // Cuando se agota el tiempo, cambiamos a GameOverState pasando los marcadores
-        this->state_machine->add_state(std::make_unique<GameOverState>(scoreP1, scoreP2, stadium), true);
+        this->state_machine->add_state(std::make_unique<GameOverState>(rules.getScoreP1(), rules.getScoreP2(), stadium), true);
         return;
     }
 
@@ -612,20 +608,20 @@ bool MainGameState::checkGoal(const Body& scoringBall)
 {
     // 7. Detección de Gol
     if (CheckCollisionPointRec(scoringBall.getPosition(), goalP1.netArea)) {
-        this->scoreP2++;
+        this->rules.addGoal(2);
         this->goalBannerTimer = 1.5f;
         this->goalBannerText = "¡GOL DEL JUGADOR 2!";
         this->goalBannerColor = BLUE;
-        std::cout << "¡GOL DEL JUGADOR 2! Marcador: " << scoreP1 << " - " << scoreP2 << std::endl;
+        std::cout << "¡GOL DEL JUGADOR 2! Marcador: " << rules.getScoreP1() << " - " << rules.getScoreP2() << std::endl;
         return true;
     }
 
     if (CheckCollisionPointRec(scoringBall.getPosition(), goalP2.netArea)) {
-        this->scoreP1++;
+        this->rules.addGoal(1);
         this->goalBannerTimer = 1.5f;
         this->goalBannerText = "¡GOL DEL JUGADOR 1!";
         this->goalBannerColor = RED;
-        std::cout << "¡GOL DEL JUGADOR 1! Marcador: " << scoreP1 << " - " << scoreP2 << std::endl;
+        std::cout << "¡GOL DEL JUGADOR 1! Marcador: " << rules.getScoreP1() << " - " << rules.getScoreP2() << std::endl;
         return true;
     }
 
@@ -746,7 +742,7 @@ void MainGameState::render()
     }
 
     // Marcador (HUD)
-    std::string scoreText = std::to_string(scoreP1) + "  -  " + std::to_string(scoreP2);
+    std::string scoreText = std::to_string(rules.getScoreP1()) + "  -  " + std::to_string(rules.getScoreP2());
     const float scoreFontSize = 40.0f;
     const float textSpacing = 1.0f;
     Vector2 scoreSize = MeasureTextEx(hudFont, scoreText.c_str(), scoreFontSize, textSpacing);
@@ -754,12 +750,12 @@ void MainGameState::render()
                {540.0f - (scoreSize.x / 2.0f), 25.0f},
                scoreFontSize, textSpacing, darkSky ? WHITE : BLACK); // Blanco si el cielo es oscuro
 
-    int minutes = (int)matchTimer / 60;
-    int seconds = (int)matchTimer % 60;
+    int minutes = (int)rules.getTimeLeft() / 60;
+    int seconds = (int)rules.getTimeLeft() % 60;
     char timerBuffer[16];
     snprintf(timerBuffer, sizeof(timerBuffer), "%02d:%02d", minutes, seconds);
 
-    Color timerColor = (matchTimer <= 10.0f) ? RED : (darkSky ? LIGHTGRAY : DARKGRAY); // Se pone rojo en los últimos 10 segundos
+    Color timerColor = (rules.getTimeLeft() <= 10.0f) ? RED : (darkSky ? LIGHTGRAY : DARKGRAY); // Se pone rojo en los últimos 10 segundos
     const float timerFontSize = 30.0f;
     Vector2 timerSize = MeasureTextEx(hudFont, timerBuffer, timerFontSize, textSpacing);
     DrawTextEx(hudFont, timerBuffer,

@@ -83,12 +83,10 @@ void MenuState::drawMapPreview(Rectangle area, int mapIndex) const
             return;
         }
 
-        const Color skyTop = id == StadiumId::Classic ? Color{ 48, 107, 177, 255 }
-            : id == StadiumId::NightCity ? Color{ 18, 27, 68, 255 }
-            : Color{ 59, 190, 211, 255 };
-        const Color skyBottom = id == StadiumId::Classic ? Color{ 156, 207, 238, 255 }
-            : id == StadiumId::NightCity ? Color{ 63, 54, 117, 255 }
-            : Color{ 255, 217, 134, 255 };
+        // Estadios que todavía no existen: un dibujo sencillo de cómo serán
+        const bool night = id == StadiumId::NightCity;
+        const Color skyTop = night ? Color{ 18, 27, 68, 255 } : Color{ 59, 190, 211, 255 };
+        const Color skyBottom = night ? Color{ 63, 54, 117, 255 } : Color{ 255, 217, 134, 255 };
         const int x = static_cast<int>(area.x);
         const int y = static_cast<int>(area.y);
         const int width = static_cast<int>(area.width);
@@ -96,18 +94,7 @@ void MenuState::drawMapPreview(Rectangle area, int mapIndex) const
 
         DrawRectangleGradientV(x, y, width, height, skyTop, skyBottom);
 
-        if (id == StadiumId::Classic)
-        {
-            DrawCircle(x + width - 58, y + 42, 22.0f, GOLD);
-            DrawRectangle(x + 24, y + 28, 22, height / 2, Fade(WHITE, 0.45f));
-            DrawRectangle(x + width - 46, y + 28, 22, height / 2, Fade(WHITE, 0.45f));
-            DrawRectangle(x, y + height - 38, width, 38, { 61, 171, 82, 255 });
-            DrawLine(x, y + height - 38, x + width, y + height - 38, WHITE);
-            DrawCircleLines(x + width / 2, y + height - 19, 25.0f, Fade(WHITE, 0.8f));
-            DrawRectangle(x + 10, y + height - 54, 9, 16, WHITE);
-            DrawRectangle(x + width - 19, y + height - 54, 9, 16, WHITE);
-        }
-        else if (id == StadiumId::NightCity)
+        if (night)
         {
             const int buildingWidths[] = { 38, 52, 33, 61, 42, 55, 36 };
             int buildingX = x + 8;

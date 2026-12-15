@@ -65,7 +65,7 @@ class MainGameState : public GameState
         Goal goalP2;
 
         MatchRules rules; // Marcador y tiempo del partido
-        Font hudFont{};
+        Texture2D ballTexture{};
         Texture2D goalNetTexture{};      // Red de la portería (dibujada para la portería izquierda)
         Texture2D goalCrossbarTexture{}; // Larguero
         StadiumId stadium;               // Estadio elegido en el menú
@@ -73,7 +73,6 @@ class MainGameState : public GameState
         Texture2D grassTexture{};        // Césped (vacía si el estadio no tiene sprite)
         Crowd crowd;                     // Público animado de las gradas (si el estadio lo tiene)
         bool icyGround = false;          // true si el estadio tiene suelo de hielo (los jugadores patinan)
-        bool darkSky = false;            // true si el cielo es oscuro (marcador en blanco)
 
         float goalBannerTimer;       // Temporizador para el cartel de gol
         std::string goalBannerText;  // Texto a mostrar ("¡GOL DEL JUGADOR 1!", etc.)
@@ -101,6 +100,9 @@ class MainGameState : public GameState
         bool kickBall(Player& player, Body& targetBall);
         void renderDebug();
         void renderBallTrajectory();
+        void renderHud(); // Marcador, reloj y aviso del power-up
+        void renderGoalBanner();
+        void renderBallSprite(Vector2 position, Color tint);
         void renderPowerUp();
         void renderPowerUpIcon(PowerUpType type, Vector2 position);
         void renderGoal(const Goal& goal, bool flipHorizontal);

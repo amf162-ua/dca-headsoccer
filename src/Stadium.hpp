@@ -48,7 +48,6 @@ struct StadiumInfo
     float crowdMaxGap = 16.0f;
 
     bool icyGround = false;
-    bool darkSky = false;
 };
 
 namespace Stadiums

@@ -11,7 +11,7 @@ namespace
 {
     // Tamaño al que se dibujan los caracteres en la textura de la fuente. Es mayor que el
     // de cualquier texto del juego, para que al escalarlos no se vean borrosos.
-    constexpr int FONT_BASE_SIZE = 64;
+    constexpr int FONT_BASE_SIZE = 96;
 
     // Caracteres que se cargan de cada fuente. LoadFont() solo carga los 95 de ASCII,
     // sin tildes ni ñ, así que pedimos Latin-1 completo (español, inglés...) y el euro.

@@ -77,7 +77,7 @@ namespace
           "sprites/astronaut_base.png", "sprites/astronaut_suit.png",
           "sprites/martian_base.png", "sprites/martian_suit.png",
           88, 6.5f, 9.5f,
-          false, true },
+          false },                                                 // Suelo normal
         { StadiumId::Polar, "ESTADIO POLAR", "Pista de hielo: ¡cuidado, que se patina!",
           { 120, 210, 245, 255 }, true,
           "sprites/ice_background.png", "sprites/ice_ground.png",
@@ -86,7 +86,7 @@ namespace
           "sprites/penguin_base.png", "sprites/penguin_scarf.png",
           nullptr, nullptr,
           55, 9.0f, 16.0f,
-          true, true },
+          true },
         { StadiumId::NightCity, "CIUDAD NOCTURNA", "Un nuevo escenario llegará pronto.",
           { 93, 150, 255, 255 }, false, nullptr, nullptr },
         { StadiumId::TropicalBeach, "PLAYA TROPICAL", "Un nuevo escenario llegará pronto.",

@@ -3,6 +3,7 @@
 #include <StateMachine.hpp>
 #include <ResourcesManager.hpp>
 #include <Stadium.hpp>
+#include <Theme.hpp>
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -148,9 +149,8 @@ void MenuState::drawMapCard(int mapIndex, float position) const
         const Rectangle card = getCardBounds(mapIndex, position);
         const bool selected = mapIndex == static_cast<int>(std::round(position));
         const float scale = card.width / 420.0f;
-        const float opacity = selected ? 1.0f : 0.76f;
 
-        DrawRectangleRounded(card, 0.08f, 12, Fade({ 14, 23, 43, 255 }, opacity));
+        Theme::panel(card, selected ? stadium.accent : Theme::EDGE);
 
         const Rectangle preview = {
             card.x + 8.0f,
@@ -160,22 +160,17 @@ void MenuState::drawMapCard(int mapIndex, float position) const
         };
         drawMapPreview(preview, mapIndex);
 
-        const int titleSize = static_cast<int>(22.0f * scale);
-        DrawText(stadium.name,
-                 static_cast<int>(card.x + 17.0f),
-                 static_cast<int>(preview.y + preview.height + 12.0f * scale),
-                 titleSize, Fade(WHITE, opacity));
+        const float textY = preview.y + preview.height + 8.0f * scale;
+        Theme::text(stadium.name, card.x + 18.0f, textY, 38.0f * scale,
+                    selected ? Theme::TEXT : Theme::TEXT_MUTED);
+        Theme::text(stadium.available ? "DISPONIBLE" : "PRÓXIMAMENTE",
+                    card.x + 18.0f, textY + 42.0f * scale, 26.0f * scale,
+                    stadium.available ? stadium.accent : Theme::TEXT_MUTED);
 
-        const char* status = stadium.available ? "DISPONIBLE" : "PRÓXIMAMENTE";
-        const Color statusColor = stadium.available ? stadium.accent : LIGHTGRAY;
-        DrawText(status,
-                 static_cast<int>(card.x + 17.0f),
-                 static_cast<int>(card.y + card.height - 30.0f * scale),
-                 static_cast<int>(14.0f * scale), Fade(statusColor, opacity));
-
-        if (selected)
+        // Las tarjetas de los lados quedan en segundo plano
+        if (!selected)
         {
-            DrawRectangleRoundedLinesEx(card, 0.08f, 12, 3.0f, stadium.accent);
+            DrawRectangleRec(card, Fade(Theme::NIGHT, 0.35f));
         }
 }
 
@@ -237,52 +232,59 @@ void MenuState::update(float deltaTime)
 
 void MenuState::render()
 {
+    const StadiumInfo& selected = Stadiums::at(selectedMap);
+
     BeginDrawing();
-    DrawRectangleGradientV(0, 0, 1080, 720, { 13, 23, 47, 255 }, { 28, 42, 72, 255 });
+    DrawRectangleGradientV(0, 0, 1080, 720, Theme::PANEL, Theme::PANEL_SOFT);
 
     for (int y = 30; y < 720; y += 86)
     {
         DrawLine(0, y, 1080, y, Fade(SKYBLUE, 0.07f));
     }
 
-    const char* title = "HEAD SOCCER CLASH";
-    DrawText(title, static_cast<int>(SCREEN_CENTER_X - MeasureText(title, 38) / 2.0f),
-             35, 38, WHITE);
-    const char* subtitle = "SELECCIONA TU CANCHA";
-    DrawText(subtitle, static_cast<int>(SCREEN_CENTER_X - MeasureText(subtitle, 20) / 2.0f),
-             112, 20, SKYBLUE);
+    Theme::textCentered("HEAD SOCCER CLASH", SCREEN_CENTER_X, 36.0f, 92.0f, Theme::TEXT);
+    Theme::textCentered("SELECCIONA TU CANCHA", SCREEN_CENTER_X, 136.0f, 40.0f, selected.accent);
 
+    // La tarjeta elegida se dibuja la última, para que quede por encima de las demás
+    const int frontMap = static_cast<int>(std::round(carouselPosition));
     for (int mapIndex = 0; mapIndex < MAP_COUNT; ++mapIndex)
     {
-        drawMapCard(mapIndex, carouselPosition);
+        if (mapIndex != frontMap)
+        {
+            drawMapCard(mapIndex, carouselPosition);
+        }
     }
+    drawMapCard(frontMap, carouselPosition);
 
-    DrawCircle(58, 352, 32.0f, Fade(WHITE, 0.13f));
-    DrawTriangle({ 67.0f, 335.0f }, { 48.0f, 352.0f }, { 67.0f, 369.0f }, WHITE);
-    DrawCircle(1022, 352, 32.0f, Fade(WHITE, 0.13f));
-    DrawTriangle({ 1013.0f, 335.0f }, { 1013.0f, 369.0f }, { 1032.0f, 352.0f }, WHITE);
+    Theme::panel(LEFT_BUTTON, selectedMap > 0 ? Theme::TEXT : Theme::EDGE, Theme::PANEL_SOFT);
+    DrawTriangle({ 67.0f, 335.0f }, { 48.0f, 352.0f }, { 67.0f, 369.0f },
+                 selectedMap > 0 ? Theme::TEXT : Theme::EDGE);
+    const bool hasNext = selectedMap < MAP_COUNT - 1;
+    Theme::panel(RIGHT_BUTTON, hasNext ? Theme::TEXT : Theme::EDGE, Theme::PANEL_SOFT);
+    DrawTriangle({ 1013.0f, 335.0f }, { 1013.0f, 369.0f }, { 1032.0f, 352.0f },
+                 hasNext ? Theme::TEXT : Theme::EDGE);
 
     for (int mapIndex = 0; mapIndex < MAP_COUNT; ++mapIndex)
     {
+        const bool current = mapIndex == selectedMap;
+        const float dotSize = current ? 12.0f : 8.0f;
         const float dotX = SCREEN_CENTER_X + (mapIndex - (MAP_COUNT - 1) / 2.0f) * 24.0f;
-        DrawCircle(static_cast<int>(dotX), 520, mapIndex == selectedMap ? 7.0f : 4.0f,
-                   mapIndex == selectedMap ? Stadiums::at(mapIndex).accent : Fade(WHITE, 0.45f));
+        DrawRectangleRec({ dotX - dotSize / 2.0f, 510.0f - dotSize / 2.0f, dotSize, dotSize },
+                         current ? selected.accent : Theme::EDGE);
     }
 
-    const StadiumInfo& selected = Stadiums::at(selectedMap);
-    DrawText(selected.description,
-             static_cast<int>(SCREEN_CENTER_X - MeasureText(selected.description, 18) / 2.0f),
-             535, 18, Fade(WHITE, 0.85f));
+    Theme::textCentered(selected.description, SCREEN_CENTER_X, 522.0f, 30.0f, Theme::TEXT);
 
-    const Color buttonColor = selected.available ? selected.accent : GRAY;
-    DrawRectangleRounded(START_BUTTON, 0.25f, 12, buttonColor);
-    const char* buttonText = selected.available ? "JUGAR" : "PRÓXIMAMENTE";
-    DrawText(buttonText,
-             static_cast<int>(SCREEN_CENTER_X - MeasureText(buttonText, 22) / 2.0f),
-             576, 22, selected.available ? DARKGREEN : LIGHTGRAY);
+    if (selected.available)
+    {
+        Theme::button(START_BUTTON, "JUGAR", selected.accent, true);
+    }
+    else
+    {
+        Theme::button(START_BUTTON, "PRÓXIMAMENTE", Theme::EDGE, false);
+    }
 
-    const char* controls = "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR";
-    DrawText(controls, static_cast<int>(SCREEN_CENTER_X - MeasureText(controls, 16) / 2.0f),
-             660, 16, Fade(WHITE, 0.65f));
+    Theme::textCentered("FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR",
+                        SCREEN_CENTER_X, 652.0f, 26.0f, Theme::TEXT_MUTED);
     EndDrawing();
 }

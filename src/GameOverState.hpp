@@ -14,7 +14,10 @@ class GameOverState : public GameState
         std::string winnerMessage;
         StadiumId stadium; // Para jugar la revancha en el mismo estadio
         int winner;        // 1 o 2 = ganador; 0 = empate
+        int selectedOption = 0; // Botón elegido: 0 = Revancha, 1 = Menú
         bool forfeit;      // true si el partido terminó porque un jugador abandonó
+
+        void chooseOption(int option);
 
     public:
         // El constructor recibe el marcador final del partido y el estadio jugado.

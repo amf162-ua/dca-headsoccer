@@ -24,8 +24,8 @@ struct StadiumInfo
     const char* description;
     Color accent;
     bool available;
-    const char* backgroundSprite; // Fondo 1080x600 (nullptr = fondo liso clásico)
-    const char* grassSprite;      // Césped 1080x120 (nullptr = césped liso clásico)
+    const char* backgroundSprite; // Fondo 1080x600 (nullptr = fondo liso)
+    const char* grassSprite;      // Césped 1080x120 (nullptr = césped liso)
 
     // Público animado (opcional): zonas de grada en coordenadas de pantalla
     // y colores de camiseta. Si no se indican, el estadio no tiene público.

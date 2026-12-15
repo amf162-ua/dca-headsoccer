@@ -106,7 +106,7 @@ void MainGameState::init()
     this->goalNetTexture = ResourcesManager::instance().getTexture("sprites/goal_net.png");
     this->goalCrossbarTexture = ResourcesManager::instance().getTexture("sprites/goal_crossbar.png");
 
-    // Sprites del estadio elegido (los estadios sin sprites usan el dibujo clásico)
+    // Sprites del estadio elegido (los estadios sin sprites usan un dibujo sencillo)
     const StadiumInfo& stadiumInfo = Stadiums::get(this->stadium);
     if (stadiumInfo.backgroundSprite != nullptr)
     {
@@ -855,7 +855,7 @@ void MainGameState::renderPlayer(const Player& player)
 }
 
 // Fondo y césped del estadio elegido. Si el estadio no tiene sprites
-// (Cancha clásica) se mantiene el dibujo original: fondo claro y suelo verde liso.
+// se usa un dibujo sencillo: fondo claro y suelo verde liso.
 void MainGameState::renderField()
 {
     if (IsTextureValid(stadiumTexture))

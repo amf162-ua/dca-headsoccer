@@ -2,6 +2,16 @@
 
 namespace
 {
+    // Público de la Cancha clásica: vecinos del barrio en las gradas de madera
+    const Rectangle CLASSIC_CROWD_ZONES[] = {
+        { 326.0f, 466.0f, 428.0f, 30.0f },   // Dos filas de arriba, más estrechas
+        { 306.0f, 496.0f, 468.0f, 45.0f }    // Tres filas de abajo
+    };
+    const Color CLASSIC_SHIRTS[] = {
+        { 92, 220, 126, 255 }, { 245, 245, 245, 255 }, { 226, 54, 62, 255 },
+        { 48, 120, 240, 255 }, { 250, 205, 60, 255 }, { 150, 110, 200, 255 }
+    };
+
     // Público del Estadio del Turia: anillo superior, anillo inferior, grada baja y laterales.
     // Coinciden con las filas de asientos de turia_background.png.
     const Rectangle TURIA_CROWD_ZONES[] = {
@@ -63,7 +73,10 @@ namespace
     // Orden en el que aparecen en el carrusel del menú.
     const StadiumInfo STADIUMS[] = {
         { StadiumId::Classic, "CANCHA CLÁSICA", "El campo de siempre. ¡A jugar!",
-          { 92, 220, 126, 255 }, true, nullptr, nullptr },
+          { 92, 220, 126, 255 }, true,
+          "sprites/classic_background.png", "sprites/classic_grass.png",
+          CLASSIC_CROWD_ZONES, lengthOf(CLASSIC_CROWD_ZONES),
+          CLASSIC_SHIRTS, lengthOf(CLASSIC_SHIRTS) },
         { StadiumId::Turia, "ESTADIO DEL TURIA", "Gradas naranjas y ambiente mediterráneo.",
           { 238, 110, 40, 255 }, true,
           "sprites/turia_background.png", "sprites/turia_grass.png",

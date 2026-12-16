@@ -2,6 +2,7 @@
 #include <MainGameState.hpp>
 #include <StateMachine.hpp>
 #include <ResourcesManager.hpp>
+#include <SoundManager.hpp>
 #include <Stadium.hpp>
 #include <Theme.hpp>
 #include <algorithm>
@@ -41,6 +42,8 @@ MenuState::MenuState()
 
 void MenuState::init()
 {
+    SoundManager::instance().stopCrowd();
+
     // Cargamos una vez las miniaturas de los estadios que tienen sprites propios
     previewBackgrounds.assign(MAP_COUNT, Texture2D{});
     previewGrass.assign(MAP_COUNT, Texture2D{});
@@ -163,6 +166,8 @@ void MenuState::drawMapCard(int mapIndex, float position) const
 
 void MenuState::handleInput()
 {
+    const int previousMap = selectedMap;
+
     if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))
     {
         selectedMap = std::max(0, selectedMap - 1);
@@ -197,6 +202,7 @@ void MenuState::handleInput()
 
             if (CheckCollisionPointRec(mouse, START_BUTTON) && Stadiums::at(selectedMap).available)
             {
+                SoundManager::instance().play(SoundId::MenuSelect);
                 this->state_machine->add_state(
                     std::make_unique<MainGameState>(Stadiums::at(selectedMap).id), true);
             }
@@ -206,8 +212,14 @@ void MenuState::handleInput()
     // La partida empieza en el estadio seleccionado en el carrusel
     if ((IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) && Stadiums::at(selectedMap).available)
     {
+        SoundManager::instance().play(SoundId::MenuSelect);
         this->state_machine->add_state(
             std::make_unique<MainGameState>(Stadiums::at(selectedMap).id), true);
+    }
+
+    if (selectedMap != previousMap)
+    {
+        SoundManager::instance().play(SoundId::MenuMove);
     }
 }
 

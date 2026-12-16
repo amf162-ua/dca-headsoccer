@@ -85,6 +85,10 @@ class MainGameState : public GameState
         bool paused = false;
         int pauseSelection = 0;
 
+        int lastTickSecond = 0; // Último segundo avisado en la cuenta atrás final
+
+        void setPaused(bool value); // Para o reanuda también el sonido del público
+        void playPickupSound();     // Sonido del power-up que se acaba de recoger
         void handlePauseInput();
         void choosePauseOption(int option);
         void renderPauseMenu();

@@ -28,6 +28,7 @@ public:
     const Texture2D& getPlayerTexture(int playerNumber);          // Sprite del jugador 1 o 2 (lanza invalid_argument si no).
 
     bool isTextureCached(const std::string& textureFile) const; // Para comprobar la caché (lo usan los tests).
+    static std::string findAsset(const std::string& assetFile, const std::string& kind); // Ruta real de un recurso (lanza runtime_error si no existe).
     void unloadAll(); // Libera todo de la GPU y vacía la caché. Llamar ANTES de CloseWindow().
 
 private:

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <raylib.h>
 
+#include "SoundManager.hpp"
 #include "Theme.hpp"
 #include "debug/DebugDraw.hpp"
 #include "physics/PhysicsGeometry.hpp"
@@ -38,6 +39,14 @@ namespace
     const float E_CROSSBAR = 0.8f;
     const float E_PLAYER = 0.8f;
     const float E_BALLS = 0.8f;    // Entre las dos pelotas del Multibalón
+
+    const int COUNTDOWN_SECONDS = 5; // Últimos segundos del partido que suenan
+
+    // Cuánto ha cambiado la velocidad en un choque: sirve para saber lo fuerte que ha sido
+    float impactSpeed(Vector2 before, Vector2 after)
+    {
+        return std::hypot(after.x - before.x, after.y - before.y);
+    }
 
     // Menú de pausa
     enum PauseOption { PAUSE_CONTINUE = 0, PAUSE_FORFEIT_P1, PAUSE_FORFEIT_P2, PAUSE_OPTION_COUNT };
@@ -163,6 +172,10 @@ void MainGameState::init()
     this->goalBannerTimer = 0.0f;
     this->goalBannerText = "";
     this->goalBannerColor = BLACK;
+
+    this->lastTickSecond = COUNTDOWN_SECONDS + 1;
+    SoundManager::instance().startCrowd();
+    SoundManager::instance().play(SoundId::Whistle);
 }
 
 void MainGameState::handleInput()
@@ -170,7 +183,7 @@ void MainGameState::handleInput()
     // Esc abre y cierra el menú de pausa
     if (IsKeyPressed(KEY_ESCAPE))
     {
-        paused = !paused;
+        setPaused(!paused);
         pauseSelection = PAUSE_CONTINUE;
         return;
     }
@@ -300,9 +313,18 @@ void MainGameState::moveHorizontally(Vector2& velocity, int direction)
     }
 }
 
+void MainGameState::setPaused(bool value)
+{
+    paused = value;
+    SoundManager::instance().setCrowdPaused(value);
+    SoundManager::instance().play(SoundId::MenuSelect);
+}
+
 // Navegación del menú de pausa con teclado (flechas o W/S + Enter/Espacio) o ratón
 void MainGameState::handlePauseInput()
 {
+    const int previousSelection = pauseSelection;
+
     if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))
     {
         pauseSelection = (pauseSelection + PAUSE_OPTION_COUNT - 1) % PAUSE_OPTION_COUNT;
@@ -330,6 +352,11 @@ void MainGameState::handlePauseInput()
         }
     }
 
+    if (pauseSelection != previousSelection)
+    {
+        SoundManager::instance().play(SoundId::MenuMove);
+    }
+
     if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER) || IsKeyPressed(KEY_SPACE))
     {
         choosePauseOption(pauseSelection);
@@ -341,7 +368,7 @@ void MainGameState::choosePauseOption(int option)
 {
     if (option == PAUSE_CONTINUE)
     {
-        paused = false;
+        setPaused(false);
         return;
     }
 
@@ -424,6 +451,7 @@ bool MainGameState::kickBall(Player& player, Body& targetBall)
     // El power-up ya ralentiza el movimiento mediante ballDeltaTime.
     targetBall.setVelocity(horizontalSpeed, verticalSpeed);
     player.kickTimer = 0.0f;
+    SoundManager::instance().play(hasSuperKick ? SoundId::SuperKick : SoundId::Kick);
     return true;
 }
 
@@ -448,6 +476,7 @@ void MainGameState::update(float deltaTime)
         {
             this->goalBannerTimer = 0.0f;
             resetPositions();
+            SoundManager::instance().play(SoundId::Whistle);
         }
         return; // Durante el cartel de gol se pausa la simulación
     }
@@ -457,6 +486,14 @@ void MainGameState::update(float deltaTime)
         // Cuando se agota el tiempo, cambiamos a GameOverState pasando los marcadores
         this->state_machine->add_state(std::make_unique<GameOverState>(rules.getScoreP1(), rules.getScoreP2(), stadium), true);
         return;
+    }
+
+    // Cuenta atrás: un aviso por cada uno de los últimos segundos
+    const int secondsLeft = static_cast<int>(std::ceil(rules.getTimeLeft()));
+    if (secondsLeft < lastTickSecond)
+    {
+        lastTickSecond = secondsLeft;
+        SoundManager::instance().play(SoundId::Tick);
     }
 
     // 1. Gravedad y movimiento de los jugadores con el tiempo normal.
@@ -525,8 +562,10 @@ void MainGameState::update(float deltaTime)
     }
 
     // Solo los jugadores pueden recoger el objeto; la pelota lo atraviesa.
-    powerUp.tryCollect(player1.body, 1);
-    powerUp.tryCollect(player2.body, 2);
+    if (powerUp.tryCollect(player1.body, 1) || powerUp.tryCollect(player2.body, 2))
+    {
+        playPickupSound();
+    }
 
     // El efecto ralentiza toda la simulacion de la pelota, incluidos sus rebotes.
     // No multiplicamos su velocidad cada fotograma para evitar que se detenga.
@@ -559,6 +598,12 @@ void MainGameState::update(float deltaTime)
     }
 }
 
+void MainGameState::playPickupSound()
+{
+    const bool freeze = powerUp.getActiveType() == PowerUpType::FreezeOpponent;
+    SoundManager::instance().play(freeze ? SoundId::Freeze : SoundId::PowerUp);
+}
+
 void MainGameState::moveBall(Body& movingBall, float deltaTime)
 {
     Vector2& ballPos = movingBall.getPosition();
@@ -568,6 +613,8 @@ void MainGameState::moveBall(Body& movingBall, float deltaTime)
     this->physics.Gravity(ballVel.y, deltaTime);
     this->physics.ApplyFriction(ballVel.x, BALL_FRICTION, deltaTime);
     this->physics.Integrate(movingBall, deltaTime);
+
+    const Vector2 velocityBeforeField = ballVel;
 
     // 4. Colisión de Pelota con el Suelo
     if (ballPos.y + ballRadius >= GROUND_Y) {
@@ -585,7 +632,10 @@ void MainGameState::moveBall(Body& movingBall, float deltaTime)
         ballVel.x = -ballVel.x * E_WALL;
     }
 
+    SoundManager::instance().playBounce(impactSpeed(velocityBeforeField, ballVel));
+
     // 6. Rebote en Largueros (con nuestras fisicas: rebota bien por arriba, por abajo y por el lado)
+    const Vector2 velocityBeforePosts = ballVel;
     Collision::Contact crossbarContact = collideBallWith(
         movingBall,
         goalP1.crossbar,
@@ -602,6 +652,12 @@ void MainGameState::moveBall(Body& movingBall, float deltaTime)
     );
     if (crossbarContact.isColliding && crossbarContact.normal.y < -0.5f && fabsf(ballVel.x) < 30.0f)
         ballVel.x = -CROSSBAR_PUSH;
+
+    const float postImpact = impactSpeed(velocityBeforePosts, ballVel);
+    if (postImpact > 150.0f)
+    {
+        SoundManager::instance().play(SoundId::Post, std::min(postImpact / 900.0f, 0.8f));
+    }
 }
 
 bool MainGameState::checkGoal(const Body& scoringBall)
@@ -610,6 +666,7 @@ bool MainGameState::checkGoal(const Body& scoringBall)
     if (CheckCollisionPointRec(scoringBall.getPosition(), goalP1.netArea)) {
         this->rules.addGoal(2);
         this->goalBannerTimer = 1.5f;
+        SoundManager::instance().play(SoundId::Goal);
         this->goalBannerText = "¡GOL DEL JUGADOR 2!";
         this->goalBannerColor = Theme::PLAYER_2;
         std::cout << "¡GOL DEL JUGADOR 2! Marcador: " << rules.getScoreP1() << " - " << rules.getScoreP2() << std::endl;
@@ -619,6 +676,7 @@ bool MainGameState::checkGoal(const Body& scoringBall)
     if (CheckCollisionPointRec(scoringBall.getPosition(), goalP2.netArea)) {
         this->rules.addGoal(1);
         this->goalBannerTimer = 1.5f;
+        SoundManager::instance().play(SoundId::Goal);
         this->goalBannerText = "¡GOL DEL JUGADOR 1!";
         this->goalBannerColor = Theme::PLAYER_1;
         std::cout << "¡GOL DEL JUGADOR 1! Marcador: " << rules.getScoreP1() << " - " << rules.getScoreP2() << std::endl;
@@ -631,8 +689,10 @@ bool MainGameState::checkGoal(const Body& scoringBall)
 void MainGameState::hitBallWithPlayers(Body& targetBall)
 {
     // 8. Colisiones Pelota - Jugadores (pasos del png: normal, velocidad relativa, rebote con e)
+    const Vector2 velocityBefore = targetBall.getVelocity();
     collideBallWith(targetBall, this->player1.body, E_PLAYER);
     collideBallWith(targetBall, this->player2.body, E_PLAYER);
+    SoundManager::instance().playBounce(impactSpeed(velocityBefore, targetBall.getVelocity()));
 
     // 9. Impacto de las patadas con la pelota.
     kickBall(player1, targetBall);

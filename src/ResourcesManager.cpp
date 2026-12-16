@@ -79,6 +79,11 @@ ResourcesManager::~ResourcesManager()
     fonts.clear();
 }
 
+std::string ResourcesManager::findAsset(const std::string& assetFile, const std::string& kind)
+{
+    return resolveAssetPath(assetFile, kind);
+}
+
 const Font& ResourcesManager::getFont(const std::string& fontFile)
 {
     // Si ya la tenemos en caché, no tocamos el disco

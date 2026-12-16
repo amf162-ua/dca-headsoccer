@@ -21,6 +21,8 @@ Architecture: any
 Depends:
  ${shlibs:Depends},
  ${misc:Depends},
+Recommends:
+ libpulse0,
 Description: Juego de futbol arcade para dos jugadores
  Implementacion en C++17 del juego Head Soccer Clash
  utilizando Raylib y CMake.

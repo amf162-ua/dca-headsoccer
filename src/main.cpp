@@ -1,6 +1,7 @@
 #include <StateMachine.hpp>
 #include <MenuState.hpp>
 #include <ResourcesManager.hpp>
+#include <SoundManager.hpp>
 #include <memory>
 #include <chrono>
 extern "C" {
@@ -16,6 +17,7 @@ int main()
     // Esc se usa para pausar el partido, así que no debe cerrar el juego.
     // La ventana se sigue cerrando con la X (WindowShouldClose).
     SetExitKey(KEY_NULL);
+    SoundManager::instance().init();
 
     {
         StateMachine state_machine = StateMachine();
@@ -26,6 +28,7 @@ int main()
         {
             delta_time = GetFrameTime();
             state_machine.handle_state_changes(delta_time);
+            SoundManager::instance().update();
             state_machine.getCurrentState()->handleInput();
             state_machine.getCurrentState()->update(delta_time);
             state_machine.getCurrentState()->render();
@@ -33,6 +36,7 @@ int main()
     }
 
     // Liberamos todas las texturas y fuentes de la caché mientras la ventana sigue abierta
+    SoundManager::instance().shutdown();
     ResourcesManager::instance().unloadAll();
     CloseWindow();
     return 0;

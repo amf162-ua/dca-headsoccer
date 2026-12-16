@@ -4,6 +4,7 @@
 #include <StateMachine.hpp>
 #include <MatchRules.hpp>
 #include <ResourcesManager.hpp>
+#include <SoundManager.hpp>
 #include <Theme.hpp>
 
 namespace
@@ -38,10 +39,14 @@ GameOverState::GameOverState(int score1, int score2, StadiumId stadium, int forf
 
 void GameOverState::init()
 {
+    SoundManager::instance().stopCrowd();
+    SoundManager::instance().play(SoundId::FinalWhistle);
 }
 
 void GameOverState::handleInput()
 {
+    const int previousOption = selectedOption;
+
     // Atajos: R -> Revancha, M -> Menú principal
     if (IsKeyPressed(KEY_R))
     {
@@ -87,10 +92,16 @@ void GameOverState::handleInput()
             return;
         }
     }
+
+    if (selectedOption != previousOption)
+    {
+        SoundManager::instance().play(SoundId::MenuMove);
+    }
 }
 
 void GameOverState::chooseOption(int option)
 {
+    SoundManager::instance().play(SoundId::MenuSelect);
     if (option == OPTION_REMATCH)
     {
         // Revancha en el mismo estadio

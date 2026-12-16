@@ -1,6 +1,7 @@
 #include <StateMachine.hpp>
 #include <MenuState.hpp>
 #include <ResourcesManager.hpp>
+#include <Screen.hpp>
 #include <SoundManager.hpp>
 #include <memory>
 #include <chrono>
@@ -12,7 +13,11 @@ int main()
 { 
     float delta_time = 0.0f;
 
-    InitWindow(1080, 720, "Head Soccer");
+#ifndef __EMSCRIPTEN__
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE); // En la web el tamaño lo decide la página
+#endif
+    InitWindow(Screen::WIDTH, Screen::HEIGHT, "Head Soccer");
+    SetWindowMinSize(Screen::WIDTH / 2, Screen::HEIGHT / 2);
     SetTargetFPS(60);
     // Esc se usa para pausar el partido, así que no debe cerrar el juego.
     // La ventana se sigue cerrando con la X (WindowShouldClose).
@@ -28,6 +33,7 @@ int main()
         {
             delta_time = GetFrameTime();
             state_machine.handle_state_changes(delta_time);
+            Screen::updateFullscreen();
             SoundManager::instance().update();
             state_machine.getCurrentState()->handleInput();
             state_machine.getCurrentState()->update(delta_time);

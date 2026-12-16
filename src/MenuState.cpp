@@ -2,6 +2,7 @@
 #include <MainGameState.hpp>
 #include <StateMachine.hpp>
 #include <ResourcesManager.hpp>
+#include <Screen.hpp>
 #include <SoundManager.hpp>
 #include <Stadium.hpp>
 #include <Theme.hpp>
@@ -177,7 +178,7 @@ void MenuState::handleInput()
         selectedMap = std::min(MAP_COUNT - 1, selectedMap + 1);
     }
 
-    const Vector2 mouse = GetMousePosition();
+    const Vector2 mouse = Screen::mousePosition();
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         if (CheckCollisionPointRec(mouse, LEFT_BUTTON))
@@ -233,8 +234,8 @@ void MenuState::render()
 {
     const StadiumInfo& selected = Stadiums::at(selectedMap);
 
-    BeginDrawing();
-    DrawRectangleGradientV(0, 0, 1080, 720, Theme::PANEL, Theme::PANEL_SOFT);
+    Screen::begin();
+    DrawRectangleGradientV(0, 0, Screen::WIDTH, Screen::HEIGHT, Theme::PANEL, Theme::PANEL_SOFT);
 
     for (int y = 30; y < 720; y += 86)
     {
@@ -285,5 +286,5 @@ void MenuState::render()
 
     Theme::textCentered("FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR",
                         SCREEN_CENTER_X, 652.0f, 26.0f, Theme::TEXT_MUTED);
-    EndDrawing();
+    Screen::end();
 }

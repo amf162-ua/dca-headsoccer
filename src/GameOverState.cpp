@@ -4,6 +4,7 @@
 #include <StateMachine.hpp>
 #include <MatchRules.hpp>
 #include <ResourcesManager.hpp>
+#include <Screen.hpp>
 #include <SoundManager.hpp>
 #include <Theme.hpp>
 
@@ -75,7 +76,7 @@ void GameOverState::handleInput()
     }
 
     // Botones con ratón
-    const Vector2 mouse = GetMousePosition();
+    const Vector2 mouse = Screen::mousePosition();
     for (int option = 0; option < OPTION_COUNT; ++option)
     {
         if (!CheckCollisionPointRec(mouse, optionBounds(option)))
@@ -122,7 +123,7 @@ void GameOverState::render()
     const StadiumInfo& stadiumInfo = Stadiums::get(stadium);
     ResourcesManager& resources = ResourcesManager::instance();
 
-    BeginDrawing();
+    Screen::begin();
     ClearBackground(Theme::PANEL_SOFT);
 
     // El estadio del partido, oscurecido detrás del panel
@@ -161,5 +162,5 @@ void GameOverState::render()
     }
     Theme::textCentered("R: REVANCHA      M: MENÚ", Theme::CENTER_X, 530.0f, 26.0f, Theme::TEXT_MUTED);
 
-    EndDrawing();
+    Screen::end();
 }

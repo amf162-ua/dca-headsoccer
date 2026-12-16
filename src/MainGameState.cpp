@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <raylib.h>
 
+#include "Screen.hpp"
 #include "SoundManager.hpp"
 #include "Theme.hpp"
 #include "debug/DebugDraw.hpp"
@@ -334,7 +335,7 @@ void MainGameState::handlePauseInput()
         pauseSelection = (pauseSelection + 1) % PAUSE_OPTION_COUNT;
     }
 
-    const Vector2 mouse = GetMousePosition();
+    const Vector2 mouse = Screen::mousePosition();
     for (int option = 0; option < PAUSE_OPTION_COUNT; ++option)
     {
         if (CheckCollisionPointRec(mouse, pauseOptionBounds(option)))
@@ -701,7 +702,7 @@ void MainGameState::hitBallWithPlayers(Body& targetBall)
 
 void MainGameState::render()
 {
-    BeginDrawing();
+    Screen::begin();
     ClearBackground(RAYWHITE);
 
     renderField();
@@ -818,7 +819,7 @@ void MainGameState::render()
         renderPauseMenu();
     }
 
-    EndDrawing();
+    Screen::end();
 }
 
 // Marcador, reloj y aviso del power-up. El panel lleva su propio fondo,
@@ -932,7 +933,7 @@ void MainGameState::renderField()
         // Césped: desde el suelo hasta el borde inferior de la ventana
         DrawTexturePro(grassTexture,
                        {0.0f, 0.0f, (float)grassTexture.width, (float)grassTexture.height},
-                       {0.0f, GROUND_Y, FIELD_WIDTH, (float)GetScreenHeight() - GROUND_Y},
+                       {0.0f, GROUND_Y, FIELD_WIDTH, Screen::HEIGHT - GROUND_Y},
                        {0.0f, 0.0f}, 0.0f, WHITE);
     }
     else

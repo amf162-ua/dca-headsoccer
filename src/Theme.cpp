@@ -1,4 +1,5 @@
 #include "Theme.hpp"
+#include "Screen.hpp"
 #include "ResourcesManager.hpp"
 
 #include <cmath>
@@ -48,7 +49,7 @@ namespace Theme
 
     void dimScreen(float amount)
     {
-        DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(NIGHT, amount));
+        DrawRectangle(0, 0, Screen::WIDTH, Screen::HEIGHT, Fade(NIGHT, amount));
     }
 
     void panel(Rectangle bounds, Color edge, Color fill)

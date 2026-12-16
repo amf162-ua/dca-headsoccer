@@ -1,4 +1,5 @@
 #include "Crowd.hpp"
+#include "Screen.hpp"
 #include "ResourcesManager.hpp"
 
 #include <cmath>
@@ -112,7 +113,7 @@ void Crowd::update(float deltaTime, bool isCelebrating)
     if (waveX >= 0.0f)
     {
         waveX += WAVE_SPEED * deltaTime;
-        if (waveX > GetScreenWidth() + WAVE_WIDTH)
+        if (waveX > Screen::WIDTH + WAVE_WIDTH)
         {
             waveX = -1.0f;
             waveTimer = WAVE_INTERVAL;

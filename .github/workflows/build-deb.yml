@@ -16,12 +16,14 @@ jobs:
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Instalar dependencias de compilación y empaquetado
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build git gettext \
+            build-essential cmake ninja-build git gettext dpkg-dev \
             libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev \
             libxcursor-dev libxi-dev libasound2-dev xvfb
 
@@ -50,12 +52,30 @@ jobs:
           name: head-soccer-clash-deb-ubuntu-24.04
           path: dist/head-soccer-clash_*.deb
 
-      - name: Crear o actualizar GitHub Release
+      - name: Leer versión desde debian/changelog
+        id: version
         if: github.ref == 'refs/heads/main'
+        run: |
+          FULL_VER=$(dpkg-parsechangelog -S Version)
+          UPSTREAM_VER=${FULL_VER%-*}
+          echo "tag=v${UPSTREAM_VER}" >> "$GITHUB_OUTPUT"
+          echo "deb_ver=${UPSTREAM_VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Comprobar si la release ya existe
+        id: check_tag
+        if: github.ref == 'refs/heads/main'
+        run: |
+          if git rev-parse "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Crear nueva GitHub Release
+        if: github.ref == 'refs/heads/main' && steps.check_tag.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: "Head Soccer Clash 1.0.0"
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Head Soccer Clash ${{ steps.version.outputs.deb_ver }}"
           generate_release_notes: true
-          overwrite: true
           files: dist/head-soccer-clash_*.deb

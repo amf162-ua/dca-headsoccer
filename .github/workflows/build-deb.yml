@@ -21,49 +21,41 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential cmake ninja-build git debhelper fakeroot dpkg-dev \
+            build-essential cmake ninja-build git gettext \
             libgl1-mesa-dev libx11-dev libxrandr-dev libxinerama-dev \
             libxcursor-dev libxi-dev libasound2-dev xvfb
 
       - name: Compilar y ejecutar tests (CTest)
         run: |
-          cmake -B build -G Ninja -DENABLE_TESTS=ON
-          ninja -C build
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=ON
+          cmake --build build
           xvfb-run -a ctest --test-dir build --output-on-failure
 
-      - name: Generar paquete .deb
+      - name: Generar paquete .deb con CPack
         run: |
-          dpkg-buildpackage -us -uc -b
+          mkdir -p dist
+          cd build
+          cpack -G DEB
+          mv head-soccer-clash_*.deb ../dist/
 
       - name: Probar instalación del .deb con apt
         run: |
-          mkdir -p dist
-          mv ../headsoccer_*.deb dist/
-          sudo apt-get install -y ./dist/headsoccer_*.deb
+          sudo apt-get install -y ./dist/head-soccer-clash_*.deb
           which game
           ldd /usr/bin/game
 
       - name: Subir .deb como artefacto descargable
         uses: actions/upload-artifact@v4
         with:
-          name: headsoccer-deb-ubuntu-24.04
-          path: dist/headsoccer_*.deb
-
-      - name: Leer versión desde debian/changelog
-        id: version
-        if: github.ref == 'refs/heads/main'
-        run: |
-          FULL_VER=$(dpkg-parsechangelog -S Version)
-          UPSTREAM_VER=${FULL_VER%-*}
-          echo "tag=v${UPSTREAM_VER}" >> "$GITHUB_OUTPUT"
-          echo "deb_ver=${UPSTREAM_VER}" >> "$GITHUB_OUTPUT"
+          name: head-soccer-clash-deb-ubuntu-24.04
+          path: dist/head-soccer-clash_*.deb
 
       - name: Crear o actualizar GitHub Release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: "Head Soccer Clash ${{ steps.version.outputs.deb_ver }}"
+          tag_name: v1.0.0
+          name: "Head Soccer Clash 1.0.0"
           generate_release_notes: true
           overwrite: true
-          files: dist/headsoccer_*.deb
+          files: dist/head-soccer-clash_*.deb

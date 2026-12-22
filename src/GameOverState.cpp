@@ -7,17 +7,17 @@
 #include <Screen.hpp>
 #include <SoundManager.hpp>
 #include <Theme.hpp>
+#include <I18n.hpp>
 
 namespace
 {
     constexpr int OPTION_REMATCH = 0;
     constexpr int OPTION_MENU = 1;
     constexpr int OPTION_COUNT = 2;
-    const char* const OPTION_LABELS[OPTION_COUNT] = { "REVANCHA", "MENÚ" };
 
     Rectangle optionBounds(int option)
     {
-        return { 290.0f + option * 260.0f, 460.0f, 240.0f, 64.0f };
+        return {290.0f + option * 260.0f, 460.0f, 240.0f, 64.0f};
     }
 }
 
@@ -29,12 +29,17 @@ GameOverState::GameOverState(int score1, int score2, StadiumId stadium, int forf
     // Si alguien abandona gana el otro, vaya como vaya el marcador
     winner = forfeit ? forfeitWinner : MatchRules::winnerFor(finalScoreP1, finalScoreP2);
 
-    if (winner == 1) {
-        winnerMessage = "¡GANA EL JUGADOR 1!";
-    } else if (winner == 2) {
-        winnerMessage = "¡GANA EL JUGADOR 2!";
-    } else {
-        winnerMessage = "¡EMPATE!";
+    if (winner == 1)
+    {
+        winnerMessage = _("¡GANA EL JUGADOR 1!");
+    }
+    else if (winner == 2)
+    {
+        winnerMessage = _("¡GANA EL JUGADOR 2!");
+    }
+    else
+    {
+        winnerMessage = _("¡EMPATE!");
     }
 }
 
@@ -120,8 +125,8 @@ void GameOverState::update(float deltaTime)
 
 void GameOverState::render()
 {
-    const StadiumInfo& stadiumInfo = Stadiums::get(stadium);
-    ResourcesManager& resources = ResourcesManager::instance();
+    const StadiumInfo &stadiumInfo = Stadiums::get(stadium);
+    ResourcesManager &resources = ResourcesManager::instance();
 
     Screen::begin();
     ClearBackground(Theme::PANEL_SOFT);
@@ -137,13 +142,14 @@ void GameOverState::render()
     }
     Theme::dimScreen(0.72f);
 
-    Theme::panel({ 260.0f, 130.0f, 560.0f, 440.0f });
-    Theme::textCentered(forfeit ? "VICTORIA POR ABANDONO" : "FIN DEL PARTIDO",
+    Theme::panel({260.0f, 130.0f, 560.0f, 440.0f});
+    Theme::textCentered(forfeit ? _("VICTORIA POR ABANDONO") : _("FIN DEL PARTIDO"),
                         Theme::CENTER_X, 154.0f, 40.0f, Theme::TEXT_MUTED);
 
     // Franja con el color del ganador
-    const Color winnerColor = (winner == 1) ? Theme::PLAYER_1
-                            : (winner == 2) ? Theme::PLAYER_2 : Theme::EDGE;
+    const Color winnerColor = (winner == 1)   ? Theme::PLAYER_1
+                              : (winner == 2) ? Theme::PLAYER_2
+                                              : Theme::EDGE;
     DrawRectangle(276, 204, 528, 64, winnerColor);
     Theme::textCentered(winnerMessage, Theme::CENTER_X, 206.0f, 58.0f, WHITE);
 
@@ -155,12 +161,12 @@ void GameOverState::render()
     Theme::textCentered(std::to_string(finalScoreP2), 660.0f, 278.0f, 140.0f, Theme::TEXT);
     Theme::textCentered(stadiumInfo.name, Theme::CENTER_X, 410.0f, 32.0f, stadiumInfo.accent);
 
+    const char *const optionLabels[OPTION_COUNT] = {_("REVANCHA"), _("MENÚ")};
     for (int option = 0; option < OPTION_COUNT; ++option)
     {
-        Theme::button(optionBounds(option), OPTION_LABELS[option],
+        Theme::button(optionBounds(option), optionLabels[option],
                       stadiumInfo.accent, option == selectedOption);
     }
-    Theme::textCentered("R: REVANCHA      M: MENÚ", Theme::CENTER_X, 530.0f, 26.0f, Theme::TEXT_MUTED);
-
+    Theme::textCentered(_("R: REVANCHA      M: MENÚ"), Theme::CENTER_X, 530.0f, 26.0f, Theme::TEXT_MUTED);
     Screen::end();
 }

@@ -43,6 +43,8 @@ namespace
 
     const int COUNTDOWN_SECONDS = 5; // Últimos segundos del partido que suenan
 
+    const float GIANT_HEAD_SCALE = 1.5f;
+
     // Cuánto ha cambiado la velocidad en un choque: sirve para saber lo fuerte que ha sido
     float impactSpeed(Vector2 before, Vector2 after)
     {
@@ -80,6 +82,8 @@ MainGameState::MainGameState(StadiumId stadium)
 // Método privado para colocar jugadores y pelota en posición de saque
 void MainGameState::resetPositions()
 {
+    this->player1.body.setRectangleBody(PLAYER_WIDTH, PLAYER_HEIGHT);
+    this->player2.body.setRectangleBody(PLAYER_WIDTH, PLAYER_HEIGHT);
     // Las posiciones de Body son el CENTRO del cuerpo (esquina + mitad del tamaño)
 
     // Jugador 1 (Izquierda): esquina en (100, 520)
@@ -573,6 +577,24 @@ void MainGameState::update(float deltaTime)
     float ballDeltaTime = powerUp.getBallDeltaTime(deltaTime);
     powerUp.update(deltaTime);
     multiBall.update(powerUp);
+
+    // Cabeza gigante: el dueño crece x1.5 durante 5 s manteniendo los pies en su sitio
+    const bool giantActive = powerUp.isActive(PowerUpType::GiantHead);
+    const int giantOwner = giantActive ? powerUp.getOwner() : 0;
+
+    auto applySize = [](Player& player, float scale) {
+        const float newWidth = PLAYER_WIDTH * scale;
+        const float newHeight = PLAYER_HEIGHT * scale;
+        if (std::fabs(player.body.getHeight() - newHeight) > 0.01f)
+        {
+            const float bottomY = player.body.getPosition().y + player.body.getHeight() / 2.0f;
+            player.body.setRectangleBody(newWidth, newHeight);
+            player.body.getPosition().y = bottomY - newHeight / 2.0f;
+        }
+    };
+
+ applySize(player1, (giantOwner == 1) ? GIANT_HEAD_SCALE : 1.0f);
+ applySize(player2, (giantOwner == 2) ? GIANT_HEAD_SCALE : 1.0f);
 
     // 4-6. Movimiento de las pelotas y rebotes con el campo
     moveBall(this->ball, ballDeltaTime);
@@ -1080,6 +1102,12 @@ void MainGameState::renderPowerUpIcon(PowerUpType type, Vector2 position)
             DrawLineEx({ position.x - 5.5f, position.y - 5.5f }, { position.x + 5.5f, position.y + 5.5f }, 2.0f, WHITE);
             DrawLineEx({ position.x - 5.5f, position.y + 5.5f }, { position.x + 5.5f, position.y - 5.5f }, 2.0f, WHITE);
             break;
+        case PowerUpType::GiantHead:
+         // Cabeza grande con dos pequeños puntos de ojos
+         DrawCircle((int)position.x, (int)position.y, 9.0f, WHITE);
+         DrawCircle((int)position.x - 3, (int)position.y - 1, 1.5f, BLACK);
+         DrawCircle((int)position.x + 3, (int)position.y - 1, 1.5f, BLACK);
+         break;
     }
 }
 

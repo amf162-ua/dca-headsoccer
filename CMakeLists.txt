@@ -129,3 +129,26 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
     add_game_test(CollisionTest        CollisionTest)
     add_game_test(GiantHeadTest        test_giant_head)
 endif()
+
+# ==========================================
+# EMPAQUETADO CON CPack (DEB para Linux/Debian)
+# ==========================================
+set(CPACK_PACKAGE_NAME "head-soccer-clash")
+set(CPACK_PACKAGE_VENDOR "DCA Team")
+set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Head Soccer Clash - Juego arcade de futbol 1 vs 1")
+set(CPACK_PACKAGE_CONTACT "amf162@alu.ua.es")
+
+if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
+    set(CPACK_GENERATOR "DEB")
+    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "DCA Team <amf162@alu.ua.es>")
+    set(CPACK_DEBIAN_PACKAGE_SECTION "games")
+    set(CPACK_DEBIAN_PACKAGE_PRIORITY "optional")
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+    set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+endif()
+
+include(CPack)

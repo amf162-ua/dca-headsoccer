@@ -1,0 +1,67 @@
+# Textos de Head Soccer Clash en inglés.
+# Para añadir textos nuevos: ejecutar scripts/update-po.sh y rellenar los msgstr vacíos.
+msgid ""
+msgstr ""
+"Project-Id-Version: head-soccer-clash 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-28 11:44+0100\n"
+"PO-Revision-Date: 2026-12-28 11:44+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/GameOverState.cpp:34
+msgid "¡GANA EL JUGADOR 1!"
+msgstr "PLAYER 1 WINS!"
+
+#: src/GameOverState.cpp:38
+msgid "¡GANA EL JUGADOR 2!"
+msgstr "PLAYER 2 WINS!"
+
+#: src/GameOverState.cpp:42
+msgid "¡EMPATE!"
+msgstr "IT'S A DRAW!"
+
+#: src/GameOverState.cpp:146
+msgid "VICTORIA POR ABANDONO"
+msgstr "WIN BY FORFEIT"
+
+#: src/GameOverState.cpp:146
+msgid "FIN DEL PARTIDO"
+msgstr "FULL TIME"
+
+#: src/GameOverState.cpp:164
+msgid "REVANCHA"
+msgstr "REMATCH"
+
+#: src/GameOverState.cpp:164
+msgid "MENÚ"
+msgstr "MENU"
+
+#: src/GameOverState.cpp:170
+msgid "R: REVANCHA      M: MENÚ"
+msgstr "R: REMATCH      M: MENU"
+
+#: src/MenuState.cpp:156
+msgid "DISPONIBLE"
+msgstr "AVAILABLE"
+
+#: src/MenuState.cpp:156 src/MenuState.cpp:283
+msgid "PRÓXIMAMENTE"
+msgstr "COMING SOON"
+
+#: src/MenuState.cpp:245
+msgid "SELECCIONA TU CANCHA"
+msgstr "CHOOSE YOUR PITCH"
+
+#: src/MenuState.cpp:279
+msgid "JUGAR"
+msgstr "PLAY"
+
+#: src/MenuState.cpp:286
+msgid "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR"
+msgstr "ARROWS / A-D: CHOOSE     ENTER: PLAY     MOUSE: NAVIGATE"

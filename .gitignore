@@ -59,3 +59,4 @@ debian/files
 debian/*.log
 debian/*.substvars
 vendor/raylib-*/
+vendor/entt-*/

@@ -11,7 +11,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # ==========================================
-# DEPENDENCIAS EXTERNAS (Raylib desde GitHub)
+# DEPENDENCIAS EXTERNAS (Raylib y EnTT desde GitHub)
 # ==========================================
 include(cmake/Dependencies.cmake)
 
@@ -49,7 +49,7 @@ add_custom_command(TARGET game POST_BUILD
 )
 
 # Enlazado unificado: Raylib aporta sus cabeceras y librerías del sistema
-target_link_libraries(game PRIVATE raylib)
+target_link_libraries(game PRIVATE raylib EnTT::EnTT)
 
 if(EMSCRIPTEN)
     set_target_properties(game PROPERTIES SUFFIX ".html")
@@ -101,7 +101,7 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
         "${PROJECT_SOURCE_DIR}/src/engine/debug"
         "${PROJECT_SOURCE_DIR}/src/engine/physics"
     )
-    target_link_libraries(game_core PUBLIC raylib)
+    target_link_libraries(game_core PUBLIC raylib EnTT::EnTT)
     if(MSVC)
         target_compile_options(game_core PUBLIC /utf-8)
     endif()

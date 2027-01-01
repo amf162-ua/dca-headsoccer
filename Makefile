@@ -24,7 +24,14 @@ RAYLIB_DIR     ?= vendor/raylib-$(RAYLIB_VERSION)
 RAYLIB_SRC     := $(RAYLIB_DIR)/src
 RAYLIB_LIB     := $(RAYLIB_SRC)/libraylib.a
 
-INC_LOCAL := -isystem $(RAYLIB_SRC)
+# --- ENTT ---
+# Solo cabeceras: se descarga pero no hay nada que compilar. Misma versión que en CMake.
+ENTT_VERSION ?= 3.16.0
+ENTT_DIR     ?= vendor/entt-$(ENTT_VERSION)
+ENTT_INC     := $(ENTT_DIR)/single_include
+ENTT_HEADER  := $(ENTT_INC)/entt/entt.hpp
+
+INC_LOCAL := -isystem $(RAYLIB_SRC) -isystem $(ENTT_INC)
 LDFLAGS   := $(RAYLIB_LIB) -lX11 -lm -lpthread -ldl -lrt
 
 SRC_DIR   := src
@@ -85,8 +92,8 @@ $(TARGET): $(OBJS) $(RAYLIB_LIB)
 	$(CXX) $(OBJS) $(LDFLAGS) -o $@
 
 # Regla de compilación de objetos
-# "| $(RAYLIB_LIB)" obliga a tener raylib (y sus headers) antes de compilar, también con -jN
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(RAYLIB_LIB)
+# "| $(RAYLIB_LIB) $(ENTT_HEADER)" obliga a tener las cabeceras de raylib y EnTT antes de compilar, también con -jN
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(RAYLIB_LIB) $(ENTT_HEADER)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(INC_FLAGS) -c $< -o $@
 
@@ -94,6 +101,10 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(RAYLIB_LIB)
 $(RAYLIB_LIB):
 	git clone --depth 1 --branch $(RAYLIB_VERSION) https://github.com/raysan5/raylib.git $(RAYLIB_DIR)
 	$(MAKE) -C $(RAYLIB_SRC) PLATFORM=PLATFORM_DESKTOP
+
+# Descarga EnTT solo si no existe todavía
+$(ENTT_HEADER):
+	git clone --depth 1 --branch v$(ENTT_VERSION) https://github.com/skypjack/entt.git $(ENTT_DIR)
 
 -include $(DEPS)
 

@@ -20,4 +20,13 @@ FetchContent_Declare(
     EXCLUDE_FROM_ALL
 )
 
-FetchContent_MakeAvailable(raylib)
+# EnTT: entidades, componentes y sistemas del partido. Solo son cabeceras.
+# La 3.16 es la última versión que funciona con C++17 (la 4 pide C++20).
+FetchContent_Declare(
+    EnTT
+    GIT_REPOSITORY https://github.com/skypjack/entt.git
+    GIT_TAG        v3.16.0
+    GIT_SHALLOW    TRUE
+)
+
+FetchContent_MakeAvailable(raylib EnTT)

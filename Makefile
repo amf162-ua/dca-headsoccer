@@ -69,6 +69,17 @@ ICON_FILE    ?= packaging/$(APP_NAME).svg
 # OJO: la ruta queda fijada al compilar. Si cambias PREFIX, haz antes "make clean".
 CXXFLAGS += -DGAME_INSTALL_DATA_DIR='"$(DATADIR)"'
 
+# --- GETTEXT ---
+# Traducciones: po/<idioma>.po -> bin/locale/<idioma>/LC_MESSAGES/$(APP_NAME).mo
+# Si msgfmt (paquete gettext) no está instalado, el juego se compila solo en español.
+LOCALEDIR  ?= $(PREFIX)/share/locale
+LOCALE_OUT := bin/locale
+MSGFMT     := $(shell which msgfmt 2>/dev/null)
+ifneq ($(MSGFMT),)
+    MO_FILES := $(patsubst po/%.po,$(LOCALE_OUT)/%/LC_MESSAGES/$(APP_NAME).mo,$(wildcard po/*.po))
+    CXXFLAGS += -DENABLE_GETTEXT -DGAME_INSTALL_LOCALE_DIR='"$(LOCALEDIR)"'
+endif
+
 # ==========================================
 # DETECCIÓN AUTOMÁTICA DE CÓDIGO (.cpp)
 # ==========================================
@@ -84,7 +95,7 @@ INC_FLAGS := $(addprefix -I,$(INC_DIRS)) $(INC_LOCAL)
 # ==========================================
 .PHONY: all clean info install uninstall dist
 
-all: $(TARGET)
+all: $(TARGET) $(MO_FILES)
 
 # Regla de enlazado del ejecutable
 $(TARGET): $(OBJS) $(RAYLIB_LIB)
@@ -96,6 +107,11 @@ $(TARGET): $(OBJS) $(RAYLIB_LIB)
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp | $(RAYLIB_LIB) $(ENTT_HEADER)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $(INC_FLAGS) -c $< -o $@
+
+# Compila las traducciones
+$(LOCALE_OUT)/%/LC_MESSAGES/$(APP_NAME).mo: po/%.po
+	@mkdir -p $(dir $@)
+	$(MSGFMT) --check -o $@ $<
 
 # Descarga y compila raylib solo si no existe todavía
 $(RAYLIB_LIB):
@@ -113,12 +129,17 @@ clean:
 
 # Instala el ejecutable y, si existen, los recursos, el .desktop y el icono.
 # install -D crea las carpetas intermedias; -m fija los permisos.
-install: $(TARGET)
+install: $(TARGET) $(MO_FILES)
 	install -Dm755 $(TARGET) "$(DESTDIR)$(BINDIR)/$(BIN_NAME)"
 ifneq ($(wildcard $(ASSETS_DIR)),)
 	mkdir -p "$(DESTDIR)$(DATADIR)/assets"
 	cp -r $(ASSETS_DIR)/. "$(DESTDIR)$(DATADIR)/assets/"
 	chmod -R u=rwX,go=rX "$(DESTDIR)$(DATADIR)"
+endif
+ifneq ($(MO_FILES),)
+	mkdir -p "$(DESTDIR)$(LOCALEDIR)"
+	cp -r $(LOCALE_OUT)/. "$(DESTDIR)$(LOCALEDIR)/"
+	chmod 644 $(patsubst $(LOCALE_OUT)/%,"$(DESTDIR)$(LOCALEDIR)/%",$(MO_FILES))
 endif
 ifneq ($(wildcard $(DESKTOP_FILE)),)
 	install -Dm644 $(DESKTOP_FILE) "$(DESTDIR)$(APPDIR)/$(APP_NAME).desktop"
@@ -133,6 +154,7 @@ uninstall:
 	rm -rf "$(DESTDIR)$(DATADIR)"
 	rm -f "$(DESTDIR)$(APPDIR)/$(APP_NAME).desktop"
 	rm -f "$(DESTDIR)$(ICONDIR)/$(APP_NAME).svg"
+	rm -f $(patsubst po/%.po,"$(DESTDIR)$(LOCALEDIR)/%/LC_MESSAGES/$(APP_NAME).mo",$(wildcard po/*.po))
 
 # Genera el .deb con el empaquetado Debian del repositorio (carpeta debian/),
 # igual que la GitHub Action build-deb.yml. No instala nada en el sistema.

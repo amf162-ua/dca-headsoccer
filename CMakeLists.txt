@@ -14,6 +14,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 # DEPENDENCIAS EXTERNAS (Raylib y EnTT desde GitHub)
 # ==========================================
 include(cmake/Dependencies.cmake)
+include(cmake/Gettext.cmake)
 
 # ==========================================
 # DETECCIÓN DE CÓDIGO Y CABECERAS
@@ -50,6 +51,7 @@ add_custom_command(TARGET head-soccer-clash POST_BUILD
 
 # Enlazado unificado: Raylib aporta sus cabeceras y librerías del sistema
 target_link_libraries(head-soccer-clash PRIVATE raylib EnTT::EnTT)
+target_use_gettext(head-soccer-clash)
 
 if(EMSCRIPTEN)
     set_target_properties(head-soccer-clash PROPERTIES SUFFIX ".html")
@@ -71,6 +73,11 @@ install(TARGETS head-soccer-clash RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(DIRECTORY assets/
     DESTINATION "${CMAKE_INSTALL_DATADIR}/head-soccer-clash/assets"
 )
+if(ENABLE_GETTEXT)
+    install(DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/locale/"
+        DESTINATION "${CMAKE_INSTALL_LOCALEDIR}"
+    )
+endif()
 
 if(UNIX AND NOT EMSCRIPTEN)
     install(FILES
@@ -102,8 +109,11 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
         "${PROJECT_SOURCE_DIR}/src/engine/physics"
     )
     target_link_libraries(game_core PUBLIC raylib EnTT::EnTT)
+    target_use_gettext(game_core)
     if(MSVC)
         target_compile_options(game_core PUBLIC /utf-8)
+    elseif(MINGW)
+        target_link_options(game_core PUBLIC -static) # Los tests tampoco necesitan DLLs
     endif()
 
     # Para añadir un test: add_game_test(<nombre en CTest> <fichero de tests/ sin .cpp>)
@@ -129,6 +139,10 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
     add_game_test(CollisionTest        CollisionTest)
     add_game_test(GiantHeadTest        test_giant_head)
     add_game_test(MatchSystemsTest     MatchSystemsTest)
+    if(ENABLE_GETTEXT)
+        add_game_test(I18nTest         I18nTest)
+        set_tests_properties(I18nTest PROPERTIES SKIP_RETURN_CODE 77) # Sin ningún idioma instalado en el sistema
+    endif()
 endif()
 
 # ==========================================

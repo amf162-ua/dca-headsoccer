@@ -6,6 +6,7 @@ Rules-Requires-Root: no
 Build-Depends:
  debhelper-compat (= 13),
  cmake,
+ gettext,
  ninja-build,
  libx11-dev,
  libxrandr-dev,

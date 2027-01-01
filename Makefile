@@ -156,8 +156,8 @@ uninstall:
 	rm -f "$(DESTDIR)$(ICONDIR)/$(APP_NAME).svg"
 	rm -f $(patsubst po/%.po,"$(DESTDIR)$(LOCALEDIR)/%/LC_MESSAGES/$(APP_NAME).mo",$(wildcard po/*.po))
 
-# Genera el .deb con el empaquetado Debian del repositorio (carpeta debian/),
-# igual que la GitHub Action build-deb.yml. No instala nada en el sistema.
+# Genera el .deb con el empaquetado Debian del repositorio (carpeta debian/).
+# La GitHub Action usa CPack (ver docs/EMPAQUETADO.md). No instala nada en el sistema.
 # dpkg-buildpackage deja los ficheros en la carpeta padre, así que los movemos a dist/.
 dist:
 	dpkg-buildpackage -us -uc -b

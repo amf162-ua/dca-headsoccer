@@ -1,85 +1,42 @@
-# Compilar y ejecutar el juego
+# Head Soccer Clash
 
-Estas instrucciones son para Linux. Hace falta `g++` con soporte para C++17, `git`
-y las cabeceras de desarrollo de X11 y OpenGL:
+Juego arcade de fútbol 1 contra 1 en C++17, con Raylib para los gráficos y EnTT
+para las entidades del partido.
 
-```bash
-sudo apt install build-essential git libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl-dev
-```
-
-No hace falta instalar Raylib: tanto CMake como Make descargan y compilan
-Raylib 5.5 automáticamente la primera vez.
-
-## Con CMake
-
-Desde la raíz del repositorio (CMake descarga Raylib con `FetchContent`):
+## Empezar rápido
 
 ```bash
 cmake -S . -B build
 cmake --build build
+./build/bin/head-soccer-clash
 ```
 
-El ejecutable queda en `build/bin/head-soccer-clash`. CMake también instala el juego, la fuente, el icono y el lanzador de escritorio:
+Las dependencias del sistema y los pasos para Windows y web están en
+[COMPILACION.md](./COMPILACION.md). Si solo quieres jugar, descarga el `.deb`, el
+instalador `.exe` o el `.zip` de la página de releases.
 
-```bash
-cmake --install build
-```
+## Controles
 
-## Con Make
+| Acción | Jugador 1 | Jugador 2 |
+|---|---|---|
+| Moverse | A / D | Flechas izquierda / derecha |
+| Saltar | W | Flecha arriba |
+| Chutar | Espacio | L |
 
-```bash
-make -j8
-./bin/head-soccer-clash
-```
+**Esc** abre el menú de pausa, **F11** cambia a pantalla completa y **F1** activa el
+modo depuración (con **F2** se ve la trayectoria prevista de la pelota).
 
-La primera vez, `make` clona Raylib 5.5 en `vendor/raylib-5.5/` (ignorada por
-git) y compila `libraylib.a`. Las siguientes compilaciones lo reutilizan.
-Otras reglas: `make clean`, `make install`, `make uninstall` y `make dist`.
+## Documentación
 
-Para Windows, consulta [COMPILACION_WINDOWS.md](./COMPILACION_WINDOWS.md).
-La generación del `.deb` se explica en [EMPAQUETADO.md](./EMPAQUETADO.md).
-
-Pulsa **Enter** para empezar una partida y cierra la ventana para salir.
-
-Si modificas el código, vuelve a compilar antes de ejecutar para ver los cambios.
-
-Para consultar las mediciones de compilación paralela (`-jN`) y ccache, mira
-[COMPILACION.md](./COMPILACION.md).
-Los resultados actualizados de `-jN` están en
-[BENCHMARKS_PARALELO.md](./BENCHMARKS_PARALELO.md).
-
-## Compilar para web (WebAssembly con Emscripten)
-
-Hace falta tener instalados CMake y el [SDK de Emscripten](https://emscripten.org/docs/getting_started/downloads.html):
-
-```bash
-git clone https://github.com/emscripten-core/emsdk.git ~/emsdk
-~/emsdk/emsdk install latest
-~/emsdk/emsdk activate latest
-source ~/emsdk/emsdk_env.sh   # en cada terminal nueva (o añádelo a ~/.bashrc)
-```
-
-Desde la raíz del repositorio:
-
-```bash
-emcmake cmake -S . -B build-web -DCMAKE_BUILD_TYPE=Release
-cmake --build build-web
-```
-
-La primera configuración descarga y compila Raylib para la plataforma Web, porque la `libraylib.a` de `vendor/lib` solo sirve para Linux. El resultado queda en `build-web/bin/`:
+Cada tema se explica en un único fichero:
 
 | Fichero | Contenido |
 |---|---|
-| `head-soccer-clash.html` | Página que carga el juego |
-| `head-soccer-clash.js` | Código de arranque generado por Emscripten |
-| `head-soccer-clash.wasm` | El juego compilado a WebAssembly |
-| `head-soccer-clash.data` | La carpeta `assets/` empaquetada (fuentes, sprites) |
-
-El navegador no permite cargar el `.wasm` abriendo el `.html` directamente desde el disco, así que hay que servirlo con un servidor local:
-
-```bash
-cd build-web/bin
-python3 -m http.server 8000
-```
-
-Y abrir <http://localhost:8000/head-soccer-clash.html>. Para subirlo a Itch.io, renombra `head-soccer-clash.html` a `index.html` y comprime los cuatro ficheros en un `.zip`.
+| [COMPILACION.md](./COMPILACION.md) | Compilar en Linux, Windows y web, tests e idiomas |
+| [EMPAQUETADO.md](./EMPAQUETADO.md) | Generar e instalar el `.deb`, el `.exe` y el `.zip`, y publicar versiones |
+| [OPTIMIZACION_COMPILACION.md](./OPTIMIZACION_COMPILACION.md) | Mediciones de `make -jN` y ccache |
+| [ARQUITECTURA.md](./ARQUITECTURA.md) | Organización del código y sistema de entidades |
+| [GDD.md](./GDD.md) | Diseño del juego |
+| [SPRITES_JUGADORES.md](./SPRITES_JUGADORES.md) | Sprites de los jugadores |
+| [GESTION_RAMAS.md](./GESTION_RAMAS.md) | Cómo usamos GitHub Flow |
+| [BUGTRACKING.md](./BUGTRACKING.md) | Issues y triaje automático |

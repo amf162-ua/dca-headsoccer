@@ -11,7 +11,8 @@ namespace MatchEntities
 {
     // Crea jugadores, pelota y porterías, y deja todo listo para el saque.
     // No carga texturas: así los tests no necesitan abrir una ventana.
-    void create(entt::registry& registry, bool icyGround = false, bool quakes = false);
+    void create(entt::registry& registry, bool icyGround = false, bool quakes = false,
+                Gravity gravity = {});
     void loadSprites(entt::registry& registry);
 
     // Coloca a todos en posición de saque y quita los efectos activos

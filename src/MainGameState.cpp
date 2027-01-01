@@ -24,7 +24,8 @@ void MainGameState::init()
 {
     const StadiumInfo& info = Stadiums::get(stadium);
     stadiumView.init(info);
-    MatchEntities::create(registry, info.icyGround, info.quakes);
+    MatchEntities::create(registry, info.icyGround, info.quakes,
+                          { info.gravityScale, info.jumpScale });
     MatchEntities::loadSprites(registry);
 
     rules.reset();

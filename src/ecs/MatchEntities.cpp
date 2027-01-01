@@ -57,10 +57,11 @@ namespace
 
 namespace MatchEntities
 {
-    void create(entt::registry& registry, bool icyGround, bool quakes)
+    void create(entt::registry& registry, bool icyGround, bool quakes, Gravity gravity)
     {
         registry.ctx().insert_or_assign(PowerUp{});
         registry.ctx().insert_or_assign(Ground{ icyGround });
+        registry.ctx().insert_or_assign(gravity);
         registry.ctx().insert_or_assign(Quake{ quakes, false, GameConfig::QUAKE_FIRST_WAIT });
 
         createPlayer(registry, 1, { KEY_A, KEY_D, KEY_W, KEY_SPACE });

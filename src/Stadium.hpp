@@ -53,6 +53,10 @@ struct StadiumInfo
     // Isla flotante: gradas que se mueven con el suelo (1080x600) y temblores
     const char* standSprite = nullptr;
     bool quakes = false;
+
+    // Gravedad e impulso del salto respecto a los normales
+    float gravityScale = 1.0f;
+    float jumpScale = 1.0f;
 };
 
 namespace Stadiums

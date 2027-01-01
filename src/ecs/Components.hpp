@@ -12,7 +12,7 @@ extern "C" {
       - Jugador:  Player + Body + Controls + PlayerIntent + Kick + Sprite
       - Pelota:   Ball + Body (y Sprite en la original)
       - Portería: Goal + Body (el larguero) + GoalSprites
-    El power-up y el estado del suelo y los temblores son únicos en el partido, así que van en registry.ctx().
+    El power-up y el suelo, la gravedad y los temblores son únicos en el partido, así que van en registry.ctx().
 */
 struct Player
 {
@@ -72,6 +72,13 @@ struct GoalSprites
 struct Ground
 {
     bool icy = false; // Con hielo los jugadores patinan
+};
+
+// Gravedad del estadio, respecto a la normal (en registry.ctx())
+struct Gravity
+{
+    float scale = 1.0f; // Jugadores y pelotas caen más despacio si es menor que 1
+    float jump = 1.0f;  // Impulso del salto
 };
 
 // Temblores de la isla flotante (en registry.ctx())

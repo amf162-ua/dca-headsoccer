@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: head-soccer-clash 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:36+0100\n"
+"POT-Creation-Date: 2027-01-01 19:55+0100\n"
 "PO-Revision-Date: 2026-12-28 11:44+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -86,55 +86,55 @@ msgstr "CONGELAR RIVAL"
 msgid "CABEZA GIGANTE"
 msgstr "CABEZA GIGANTE"
 
-#: src/Stadium.cpp:91
+#: src/Stadium.cpp:92
 msgid "CANCHA CLÁSICA"
 msgstr "CANCHA CLÁSICA"
 
-#: src/Stadium.cpp:91
+#: src/Stadium.cpp:92
 msgid "El campo de siempre. ¡A jugar!"
 msgstr "El campo de siempre. ¡A jugar!"
 
-#: src/Stadium.cpp:96
+#: src/Stadium.cpp:97
 msgid "ESTADIO DEL TURIA"
 msgstr "ESTADIO DEL TURIA"
 
-#: src/Stadium.cpp:96
+#: src/Stadium.cpp:97
 msgid "Gradas naranjas y ambiente mediterráneo."
 msgstr "Gradas naranjas y ambiente mediterráneo."
 
-#: src/Stadium.cpp:101
+#: src/Stadium.cpp:102
 msgid "ESTADIO LUNAR"
 msgstr "ESTADIO LUNAR"
 
-#: src/Stadium.cpp:101
-msgid "Partido espacial sobre la superficie lunar."
-msgstr "Partido espacial sobre la superficie lunar."
+#: src/Stadium.cpp:102
+msgid "Poca gravedad: ¡todo flota más tiempo!"
+msgstr "Poca gravedad: ¡todo flota más tiempo!"
 
-#: src/Stadium.cpp:110
+#: src/Stadium.cpp:112
 msgid "ESTADIO POLAR"
 msgstr "ESTADIO POLAR"
 
-#: src/Stadium.cpp:110
+#: src/Stadium.cpp:112
 msgid "Pista de hielo: ¡cuidado, que se patina!"
 msgstr "Pista de hielo: ¡cuidado, que se patina!"
 
-#: src/Stadium.cpp:119
+#: src/Stadium.cpp:121
 msgid "ISLA CELESTE"
 msgstr "ISLA CELESTE"
 
-#: src/Stadium.cpp:119
+#: src/Stadium.cpp:121
 msgid "Ruinas flotantes: ¡agárrate cuando tiemblen!"
 msgstr "Ruinas flotantes: ¡agárrate cuando tiemblen!"
 
-#: src/Stadium.cpp:129
+#: src/Stadium.cpp:131
 msgid "CIUDAD NOCTURNA"
 msgstr "CIUDAD NOCTURNA"
 
-#: src/Stadium.cpp:129 src/Stadium.cpp:131
+#: src/Stadium.cpp:131 src/Stadium.cpp:133
 msgid "Un nuevo escenario llegará pronto."
 msgstr "Un nuevo escenario llegará pronto."
 
-#: src/Stadium.cpp:131
+#: src/Stadium.cpp:133
 msgid "PLAYA TROPICAL"
 msgstr "PLAYA TROPICAL"
 
@@ -182,3 +182,6 @@ msgstr "Quien abandona pierde el partido"
 #: src/ui/PauseMenu.cpp:96
 msgid "ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR"
 msgstr "ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR"
+
+#~ msgid "Partido espacial sobre la superficie lunar."
+#~ msgstr "Partido espacial sobre la superficie lunar."

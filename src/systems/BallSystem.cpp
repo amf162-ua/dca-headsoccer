@@ -106,7 +106,7 @@ namespace BallSystem
     StepResult step(const entt::registry& registry, Body& ball, float deltaTime)
     {
         Physics physics;
-        physics.Gravity(ball.getVelocity().y, deltaTime);
+        physics.Gravity(ball.getVelocity().y, deltaTime, registry.ctx().get<Gravity>().scale);
         physics.ApplyFriction(ball.getVelocity().x, GameConfig::BALL_FRICTION, deltaTime);
         physics.Integrate(ball, deltaTime);
 

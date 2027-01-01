@@ -1,4 +1,5 @@
 #include "Stadium.hpp"
+#include "GameConfig.hpp"
 #include "I18n.hpp"
 
 namespace
@@ -98,7 +99,7 @@ namespace
           "sprites/turia_background.png", "sprites/turia_grass.png",
           TURIA_CROWD_ZONES, lengthOf(TURIA_CROWD_ZONES),
           TURIA_SHIRTS, lengthOf(TURIA_SHIRTS) },
-      { StadiumId::Lunar, N_("ESTADIO LUNAR"), N_("Partido espacial sobre la superficie lunar."),
+      { StadiumId::Lunar, N_("ESTADIO LUNAR"), N_("Poca gravedad: ¡todo flota más tiempo!"),
           { 180, 195, 220, 255 }, true,
           "sprites/moon_background.png", "sprites/moon_ground.png",
           LUNAR_CROWD_ZONES, lengthOf(LUNAR_CROWD_ZONES),
@@ -106,7 +107,8 @@ namespace
           "sprites/astronaut_base.png", "sprites/astronaut_suit.png",
           "sprites/martian_base.png", "sprites/martian_suit.png",
           88, 6.5f, 9.5f,
-          false },                                                 // Suelo normal
+          false, nullptr, false,
+          GameConfig::MOON_GRAVITY, GameConfig::MOON_JUMP },
         { StadiumId::Polar, N_("ESTADIO POLAR"), N_("Pista de hielo: ¡cuidado, que se patina!"),
           { 120, 210, 245, 255 }, true,
           "sprites/ice_background.png", "sprites/ice_ground.png",

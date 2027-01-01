@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: head-soccer-clash 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:36+0100\n"
+"POT-Creation-Date: 2027-01-01 19:55+0100\n"
 "PO-Revision-Date: 2026-12-28 11:44+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -86,55 +86,55 @@ msgstr "FREEZE RIVAL"
 msgid "CABEZA GIGANTE"
 msgstr "GIANT HEAD"
 
-#: src/Stadium.cpp:91
+#: src/Stadium.cpp:92
 msgid "CANCHA CLÁSICA"
 msgstr "CLASSIC PITCH"
 
-#: src/Stadium.cpp:91
+#: src/Stadium.cpp:92
 msgid "El campo de siempre. ¡A jugar!"
 msgstr "The good old pitch. Let's play!"
 
-#: src/Stadium.cpp:96
+#: src/Stadium.cpp:97
 msgid "ESTADIO DEL TURIA"
 msgstr "TURIA STADIUM"
 
-#: src/Stadium.cpp:96
+#: src/Stadium.cpp:97
 msgid "Gradas naranjas y ambiente mediterráneo."
 msgstr "Orange stands and a Mediterranean feel."
 
-#: src/Stadium.cpp:101
+#: src/Stadium.cpp:102
 msgid "ESTADIO LUNAR"
 msgstr "LUNAR STADIUM"
 
-#: src/Stadium.cpp:101
-msgid "Partido espacial sobre la superficie lunar."
-msgstr "A space match on the surface of the Moon."
+#: src/Stadium.cpp:102
+msgid "Poca gravedad: ¡todo flota más tiempo!"
+msgstr "Low gravity: everything floats longer!"
 
-#: src/Stadium.cpp:110
+#: src/Stadium.cpp:112
 msgid "ESTADIO POLAR"
 msgstr "POLAR STADIUM"
 
-#: src/Stadium.cpp:110
+#: src/Stadium.cpp:112
 msgid "Pista de hielo: ¡cuidado, que se patina!"
 msgstr "Ice rink: watch out, it's slippery!"
 
-#: src/Stadium.cpp:119
+#: src/Stadium.cpp:121
 msgid "ISLA CELESTE"
 msgstr "SKY ISLAND"
 
-#: src/Stadium.cpp:119
+#: src/Stadium.cpp:121
 msgid "Ruinas flotantes: ¡agárrate cuando tiemblen!"
 msgstr "Floating ruins: hold on when they shake!"
 
-#: src/Stadium.cpp:129
+#: src/Stadium.cpp:131
 msgid "CIUDAD NOCTURNA"
 msgstr "NIGHT CITY"
 
-#: src/Stadium.cpp:129 src/Stadium.cpp:131
+#: src/Stadium.cpp:131 src/Stadium.cpp:133
 msgid "Un nuevo escenario llegará pronto."
 msgstr "A new stadium is coming soon."
 
-#: src/Stadium.cpp:131
+#: src/Stadium.cpp:133
 msgid "PLAYA TROPICAL"
 msgstr "TROPICAL BEACH"
 
@@ -182,3 +182,6 @@ msgstr "Whoever forfeits loses the match"
 #: src/ui/PauseMenu.cpp:96
 msgid "ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR"
 msgstr "ESC: RESUME    ARROWS / W-S: CHOOSE    ENTER: ACCEPT"
+
+#~ msgid "Partido espacial sobre la superficie lunar."
+#~ msgstr "A space match on the surface of the Moon."

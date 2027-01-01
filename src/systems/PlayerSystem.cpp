@@ -128,6 +128,7 @@ namespace PlayerSystem
     {
         const PowerUp& powerUp = registry.ctx().get<PowerUp>();
         const bool icy = registry.ctx().get<Ground>().icy;
+        const float jumpScale = registry.ctx().get<Gravity>().jump;
         const bool freezeActive = powerUp.isActive(PowerUpType::FreezeOpponent);
 
         for (auto [entity, player, body, kick, intent] :
@@ -144,7 +145,7 @@ namespace PlayerSystem
 
             if (intent.jump && player.grounded)
             {
-                velocity.y = GameConfig::JUMP_SPEED;
+                velocity.y = GameConfig::JUMP_SPEED * jumpScale;
                 player.grounded = false;
             }
             if (intent.kick && kick.cooldown <= 0.0f)
@@ -166,9 +167,10 @@ namespace PlayerSystem
     void move(entt::registry& registry, float deltaTime)
     {
         Physics physics;
+        const float gravity = registry.ctx().get<Gravity>().scale;
         for (auto [entity, player, body, kick] : registry.view<Player, Body, Kick>().each())
         {
-            physics.Gravity(body.getVelocity().y, deltaTime);
+            physics.Gravity(body.getVelocity().y, deltaTime, gravity);
             updateKick(kick, deltaTime);
             physics.Integrate(body, deltaTime);
             keepInField(player, body);

@@ -1,75 +1,84 @@
-#include "MultiBall.hpp"
-#include "physics/PhysicsGeometry.hpp"
+#include "PowerUp.hpp"
+#include "ecs/MatchEntities.hpp"
 #include "physics/collision.hpp"
+#include "systems/BallSystem.hpp"
 #include <cassert>
 #include <cmath>
 #include <iostream>
 
-// Power-up de Multibalón recogido por el jugador indicado
-PowerUp collectedMultiBall(int playerNumber)
+// El jugador indicado recoge un power-up de ese tipo
+void collect(entt::registry& registry, PowerUpType type, int playerNumber)
 {
-    PowerUp powerUp;
-    powerUp.setType(PowerUpType::MultiBall);
-    Body player;
-    player.setRectangleBody(PhysicsGeometry::playerWidth, PhysicsGeometry::playerHeight);
+    PowerUp& powerUp = registry.ctx().get<PowerUp>();
+    powerUp.reset();
+    powerUp.setType(type);
+    Body& player = registry.get<Body>(MatchEntities::players(registry)[playerNumber - 1]);
     player.setPosition(powerUp.getPosition().x, powerUp.getPosition().y);
     assert(powerUp.tryCollect(player, playerNumber));
-    return powerUp;
+}
+
+bool hasExtraBall(const entt::registry& registry)
+{
+    return registry.valid(MatchEntities::extraBall(registry));
 }
 
 void testAppearsAndDisappears()
 {
-    MultiBall multiBall;
-    multiBall.update(PowerUp());
-    assert(!multiBall.isActive());
+    entt::registry registry;
+    MatchEntities::create(registry);
+    BallSystem::syncExtraBall(registry);
+    assert(!hasExtraBall(registry));
 
     // Aparece al recogerlo y sigue ahí mientras dura el efecto (6 s).
-    PowerUp powerUp = collectedMultiBall(1);
-    multiBall.update(powerUp);
-    assert(multiBall.isActive());
-    powerUp.update(5.9f);
-    multiBall.update(powerUp);
-    assert(multiBall.isActive());
+    collect(registry, PowerUpType::MultiBall, 1);
+    BallSystem::syncExtraBall(registry);
+    assert(hasExtraBall(registry));
+    registry.ctx().get<PowerUp>().update(5.9f);
+    BallSystem::syncExtraBall(registry);
+    assert(hasExtraBall(registry));
 
-    // Desaparece al acabarse.
-    powerUp.update(0.2f);
-    multiBall.update(powerUp);
-    assert(!multiBall.isActive());
+    // Desaparece al acabarse, y la original sigue.
+    registry.ctx().get<PowerUp>().update(0.2f);
+    BallSystem::syncExtraBall(registry);
+    assert(!hasExtraBall(registry));
+    assert(registry.valid(MatchEntities::mainBall(registry)));
 }
 
 void testSpawnsOnceTowardsRival()
 {
-    MultiBall multiBall;
-    PowerUp powerUp = collectedMultiBall(1);
-    multiBall.update(powerUp);
-    assert(multiBall.getBall().getVelocity().x > 0.0f); // El Jugador 1 ataca a la derecha
+    entt::registry registry;
+    MatchEntities::create(registry);
+    collect(registry, PowerUpType::MultiBall, 1);
+    BallSystem::syncExtraBall(registry);
+    Body& extra = registry.get<Body>(MatchEntities::extraBall(registry));
+    assert(extra.getVelocity().x > 0.0f); // El Jugador 1 ataca a la derecha
 
-    // Actualizar no la devuelve al punto de salida.
-    multiBall.getBall().setPosition(700.0f, 300.0f);
-    multiBall.update(powerUp);
-    assert(multiBall.getBall().getPosition().x == 700.0f);
+    // Actualizar no la devuelve al punto de salida ni crea otra.
+    extra.setPosition(700.0f, 300.0f);
+    BallSystem::syncExtraBall(registry);
+    assert(registry.get<Body>(MatchEntities::extraBall(registry)).getPosition().x == 700.0f);
+    assert(registry.view<Ball>().size() == 2);
 
-    MultiBall other;
-    other.update(collectedMultiBall(2));
-    assert(other.getBall().getVelocity().x < 0.0f);
+    entt::registry other;
+    MatchEntities::create(other);
+    collect(other, PowerUpType::MultiBall, 2);
+    BallSystem::syncExtraBall(other);
+    assert(other.get<Body>(MatchEntities::extraBall(other)).getVelocity().x < 0.0f);
 }
 
 void testOtherPowerUpAndReset()
 {
-    MultiBall multiBall;
-    multiBall.update(collectedMultiBall(1));
-    multiBall.reset();
-    assert(!multiBall.isActive());
+    entt::registry registry;
+    MatchEntities::create(registry);
+    collect(registry, PowerUpType::MultiBall, 1);
+    BallSystem::syncExtraBall(registry);
+    MatchEntities::resetPositions(registry);
+    assert(!hasExtraBall(registry));
 
     // Otro power-up no crea pelotas.
-    PowerUp slow;
-    slow.setType(PowerUpType::SlowBall);
-    Body player;
-    player.setRectangleBody(PhysicsGeometry::playerWidth, PhysicsGeometry::playerHeight);
-    player.setPosition(slow.getPosition().x, slow.getPosition().y);
-    assert(slow.tryCollect(player, 1));
-    multiBall.update(slow);
-    assert(!multiBall.isActive());
+    collect(registry, PowerUpType::SlowBall, 1);
+    BallSystem::syncExtraBall(registry);
+    assert(!hasExtraBall(registry));
 }
 
 void testBallsBounce()

@@ -14,6 +14,7 @@ class MenuState : public GameState
         // Miniaturas de los estadios que tienen sprites (vacías si no tienen)
         std::vector<Texture2D> previewBackgrounds;
         std::vector<Texture2D> previewGrass;
+        std::vector<Texture2D> previewStands;
 
         void drawMapCard(int mapIndex, float position) const;
         void drawMapPreview(Rectangle area, int mapIndex) const;

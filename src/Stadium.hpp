@@ -11,6 +11,7 @@ enum class StadiumId
     Turia,
     Lunar,
     Polar,
+    SkyIsland,
     NightCity,
     TropicalBeach
 };
@@ -24,7 +25,7 @@ struct StadiumInfo
     const char* description;
     Color accent;
     bool available;
-    const char* backgroundSprite; // Fondo 1080x600 (nullptr = fondo liso)
+    const char* backgroundSprite; // Fondo 1080x600, o 1080x720 si se ve por debajo del suelo (nullptr = fondo liso)
     const char* grassSprite;      // Césped 1080x120 (nullptr = césped liso)
 
     // Público animado (opcional): zonas de grada en coordenadas de pantalla
@@ -48,6 +49,10 @@ struct StadiumInfo
     float crowdMaxGap = 16.0f;
 
     bool icyGround = false;
+
+    // Isla flotante: gradas que se mueven con el suelo (1080x600) y temblores
+    const char* standSprite = nullptr;
+    bool quakes = false;
 };
 
 namespace Stadiums

@@ -44,6 +44,21 @@ namespace
         { 80, 130, 230, 255 }, { 250, 205, 60, 255 }, { 245, 245, 245, 255 }
     };
 
+    // Duendes de la Isla Celeste: uno por escalón de sky_ruins.png, a los dos lados de la escalera
+    const Rectangle SKY_CROWD_ZONES[] = {
+        { 290.0f, 427.0f, 212.0f, 15.0f }, { 578.0f, 427.0f, 212.0f, 15.0f },
+        { 264.0f, 447.0f, 238.0f, 15.0f }, { 578.0f, 447.0f, 238.0f, 15.0f },
+        { 238.0f, 467.0f, 264.0f, 15.0f }, { 578.0f, 467.0f, 264.0f, 15.0f },
+        { 212.0f, 487.0f, 290.0f, 15.0f }, { 578.0f, 487.0f, 290.0f, 15.0f },
+        { 186.0f, 507.0f, 316.0f, 15.0f }, { 578.0f, 507.0f, 316.0f, 15.0f },
+        { 160.0f, 527.0f, 342.0f, 15.0f }, { 578.0f, 527.0f, 342.0f, 15.0f }
+    };
+    // Hojas de las que van vestidos
+    const Color SKY_LEAVES[] = {
+        { 120, 205, 90, 255 }, { 120, 205, 90, 255 }, { 70, 165, 95, 255 },
+        { 240, 170, 70, 255 }, { 225, 95, 80, 255 }, { 250, 220, 110, 255 }, { 120, 200, 225, 255 }
+    };
+
 // Público del Estadio Lunar: 4 niveles divididos en Ala Izquierda y Ala Derecha
     // con un pasillo central de escaleras (x = 524..556) y dejando libres las porterías.
     const Rectangle LUNAR_CROWD_ZONES[] = {
@@ -101,6 +116,16 @@ namespace
           nullptr, nullptr,
           55, 9.0f, 16.0f,
           true },
+        { StadiumId::SkyIsland, N_("ISLA CELESTE"), N_("Ruinas flotantes: ¡agárrate cuando tiemblen!"),
+          { 72, 222, 196, 255 }, true,
+          "sprites/sky_background.png", "sprites/sky_ground.png",
+          SKY_CROWD_ZONES, lengthOf(SKY_CROWD_ZONES),
+          SKY_LEAVES, lengthOf(SKY_LEAVES),
+          "sprites/spirit_base.png", "sprites/spirit_leaf.png",
+          nullptr, nullptr,
+          70, 11.0f, 20.0f,
+          false,
+          "sprites/sky_ruins.png", true },
         { StadiumId::NightCity, N_("CIUDAD NOCTURNA"), N_("Un nuevo escenario llegará pronto."),
           { 93, 150, 255, 255 }, false, nullptr, nullptr },
         { StadiumId::TropicalBeach, N_("PLAYA TROPICAL"), N_("Un nuevo escenario llegará pronto."),

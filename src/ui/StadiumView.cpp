@@ -25,6 +25,14 @@ void StadiumView::init(const StadiumInfo& info)
     {
         grass = ResourcesManager::instance().getTexture(info.grassSprite);
     }
+    if (info.standSprite != nullptr)
+    {
+        stand = ResourcesManager::instance().getTexture(info.standSprite);
+    }
+    if (id == StadiumId::SkyIsland)
+    {
+        skyIsland.init();
+    }
     crowd.init(info.crowdZones, info.crowdZoneCount, info.crowdShirts, info.crowdShirtCount,
                info.crowdBaseSprite, info.crowdShirtSprite,
                info.crowdAltBaseSprite, info.crowdAltShirtSprite,
@@ -34,18 +42,31 @@ void StadiumView::init(const StadiumInfo& info)
 void StadiumView::update(float deltaTime, bool celebrating)
 {
     crowd.update(deltaTime, celebrating);
+    skyIsland.update(deltaTime);
 }
 
 // Si el estadio no tiene sprites se usa un dibujo sencillo: fondo claro y suelo verde liso
-void StadiumView::render() const
+void StadiumView::renderBackground() const
+{
+    ClearBackground(RAYWHITE);
+    if (IsTextureValid(background))
+    {
+        drawStretched(background, { 0.0f, 0.0f, PhysicsGeometry::fieldWidth, (float)background.height });
+    }
+    if (id == StadiumId::SkyIsland)
+    {
+        skyIsland.renderSky();
+    }
+}
+
+void StadiumView::renderField(float quake) const
 {
     using PhysicsGeometry::fieldWidth;
     using PhysicsGeometry::groundY;
 
-    ClearBackground(RAYWHITE);
-    if (IsTextureValid(background))
+    if (IsTextureValid(stand))
     {
-        drawStretched(background, { 0.0f, 0.0f, fieldWidth, groundY });
+        DrawTexture(stand, 0, 0, WHITE);
     }
 
     if (IsTextureValid(grass))
@@ -62,5 +83,18 @@ void StadiumView::render() const
     {
         LunarStand::render();
     }
+    if (id == StadiumId::SkyIsland)
+    {
+        skyIsland.renderRuins();
+        skyIsland.renderGround(quake);
+    }
     crowd.render();
+}
+
+void StadiumView::renderForeground() const
+{
+    if (id == StadiumId::SkyIsland)
+    {
+        skyIsland.renderForeground();
+    }
 }

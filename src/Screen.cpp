@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <rlgl.h>
 
 namespace Screen
 {
@@ -54,6 +55,17 @@ namespace Screen
         DrawRectangle(0, bottom, windowWidth, windowHeight - bottom, BLACK);
 
         EndDrawing();
+    }
+
+    void pushOffset(Vector2 offset)
+    {
+        rlPushMatrix();
+        rlTranslatef(offset.x, offset.y, 0.0f);
+    }
+
+    void popOffset()
+    {
+        rlPopMatrix();
     }
 
     Vector2 mousePosition()

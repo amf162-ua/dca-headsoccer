@@ -16,6 +16,7 @@ namespace
     // Los estadios (nombre, descripción, color, disponibilidad y sprites) están en Stadium.cpp
     const int MAP_COUNT = Stadiums::count();
     constexpr float SCREEN_CENTER_X = 540.0f;
+    constexpr float FIELD_HEIGHT = 600.0f; // Alto de los fondos hasta el suelo
     constexpr Rectangle START_BUTTON = {390.0f, 558.0f, 300.0f, 58.0f};
     constexpr Rectangle LEFT_BUTTON = {20.0f, 311.0f, 76.0f, 82.0f};
     constexpr Rectangle RIGHT_BUTTON = {984.0f, 311.0f, 76.0f, 82.0f};
@@ -48,12 +49,17 @@ void MenuState::init()
     // Cargamos una vez las miniaturas de los estadios que tienen sprites propios
     previewBackgrounds.assign(MAP_COUNT, Texture2D{});
     previewGrass.assign(MAP_COUNT, Texture2D{});
+    previewStands.assign(MAP_COUNT, Texture2D{});
     for (int mapIndex = 0; mapIndex < MAP_COUNT; ++mapIndex)
     {
         const StadiumInfo &stadium = Stadiums::at(mapIndex);
         if (stadium.backgroundSprite != nullptr)
         {
             previewBackgrounds[mapIndex] = ResourcesManager::instance().getTexture(stadium.backgroundSprite);
+        }
+        if (stadium.standSprite != nullptr)
+        {
+            previewStands[mapIndex] = ResourcesManager::instance().getTexture(stadium.standSprite);
         }
         if (stadium.grassSprite != nullptr)
         {
@@ -72,11 +78,20 @@ void MenuState::drawMapPreview(Rectangle area, int mapIndex) const
         const Texture2D background = previewBackgrounds[mapIndex];
         const float grassHeight = area.height * 0.18f;
         // Recortamos parte del cielo para que la grada se vea más grande en la tarjeta
-        const float skyCut = background.height * 0.28f;
-        DrawTexturePro(background,
-                       {0.0f, skyCut, (float)background.width, background.height - skyCut},
-                       {area.x, area.y, area.width, area.height - grassHeight},
+        const float skyCut = FIELD_HEIGHT * 0.28f;
+        const float scaleY = (area.height - grassHeight) / (FIELD_HEIGHT - skyCut);
+        // Los fondos más altos que el campo se ven también por debajo del suelo
+        const float visibleHeight = std::min(background.height - skyCut, area.height / scaleY);
+        DrawTexturePro(background, {0.0f, skyCut, (float)background.width, visibleHeight},
+                       {area.x, area.y, area.width, visibleHeight * scaleY},
                        {0.0f, 0.0f}, 0.0f, WHITE);
+        if (IsTextureValid(previewStands[mapIndex]))
+        {
+            const Texture2D stand = previewStands[mapIndex];
+            DrawTexturePro(stand, {0.0f, skyCut, (float)stand.width, stand.height - skyCut},
+                           {area.x, area.y, area.width, area.height - grassHeight},
+                           {0.0f, 0.0f}, 0.0f, WHITE);
+        }
         if (IsTextureValid(previewGrass[mapIndex]))
         {
             const Texture2D grass = previewGrass[mapIndex];

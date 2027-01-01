@@ -26,7 +26,7 @@ int main()
     // Todos los sonidos están en assets/ y raylib sabe leerlos
     const char* const files[] = {
         "kick", "super_kick", "bounce", "post", "whistle", "final_whistle", "goal",
-        "power_up", "freeze", "tick", "menu_move", "menu_select", "crowd_loop"
+        "power_up", "freeze", "tick", "menu_move", "menu_select", "rumble", "crowd_loop"
     };
     for (const char* name : files)
     {

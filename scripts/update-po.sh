@@ -13,6 +13,7 @@ find src -type f \( -name '*.cpp' -o -name '*.hpp' \) | sort | \
         --from-code=UTF-8 \
         --language=C++ \
         --keyword=_ \
+        --keyword=N_ \
         --output="${POT_FILE}" \
         --files-from=-
 

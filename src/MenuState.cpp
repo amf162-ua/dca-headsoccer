@@ -151,7 +151,7 @@ void MenuState::drawMapCard(int mapIndex, float position) const
     drawMapPreview(preview, mapIndex);
 
     const float textY = preview.y + preview.height + 8.0f * scale;
-    Theme::text(stadium.name, card.x + 18.0f, textY, 38.0f * scale,
+    Theme::text(_(stadium.name), card.x + 18.0f, textY, 38.0f * scale,
                 selected ? Theme::TEXT : Theme::TEXT_MUTED);
     Theme::text(stadium.available ? _("DISPONIBLE") : _("PRÓXIMAMENTE"),
                 card.x + 18.0f, textY + 42.0f * scale, 26.0f * scale,
@@ -272,7 +272,7 @@ void MenuState::render()
                          current ? selected.accent : Theme::EDGE);
     }
 
-    Theme::textCentered(selected.description, SCREEN_CENTER_X, 522.0f, 30.0f, Theme::TEXT);
+    Theme::textCentered(_(selected.description), SCREEN_CENTER_X, 522.0f, 30.0f, Theme::TEXT);
 
     if (selected.available)
     {

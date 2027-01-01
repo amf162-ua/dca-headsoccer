@@ -1,6 +1,7 @@
 #include <StateMachine.hpp>
 #include <MenuState.hpp>
 #include <ResourcesManager.hpp>
+#include <I18n.hpp>
 #include <Screen.hpp>
 #include <SoundManager.hpp>
 #include <memory>
@@ -12,6 +13,7 @@ extern "C" {
 int main()
 { 
     float delta_time = 0.0f;
+    I18n::init();
 
 #ifndef __EMSCRIPTEN__
     SetConfigFlags(FLAG_WINDOW_RESIZABLE); // En la web el tamaño lo decide la página

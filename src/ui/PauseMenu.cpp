@@ -1,5 +1,6 @@
 #include "PauseMenu.hpp"
 
+#include "I18n.hpp"
 #include "Screen.hpp"
 #include "SoundManager.hpp"
 #include "Theme.hpp"
@@ -7,9 +8,9 @@
 namespace
 {
     const char* const LABELS[PauseMenu::OPTION_COUNT] = {
-        "CONTINUAR",
-        "ABANDONA EL JUGADOR 1",
-        "ABANDONA EL JUGADOR 2"
+        N_("CONTINUAR"),
+        N_("ABANDONA EL JUGADOR 1"),
+        N_("ABANDONA EL JUGADOR 2")
     };
 
     Rectangle optionBounds(int option)
@@ -83,15 +84,15 @@ void PauseMenu::render(Color accent) const
 {
     Theme::dimScreen(0.72f);
     Theme::panel({ Theme::CENTER_X - 280.0f, 170.0f, 560.0f, 390.0f });
-    Theme::textCentered("PAUSA", Theme::CENTER_X, 184.0f, 70.0f, Theme::TEXT);
-    Theme::textCentered("Quien abandona pierde el partido", Theme::CENTER_X, 254.0f, 28.0f, Theme::TEXT_MUTED);
+    Theme::textCentered(_("PAUSA"), Theme::CENTER_X, 184.0f, 70.0f, Theme::TEXT);
+    Theme::textCentered(_("Quien abandona pierde el partido"), Theme::CENTER_X, 254.0f, 28.0f, Theme::TEXT_MUTED);
 
     const Color colors[OPTION_COUNT] = { accent, Theme::PLAYER_1, Theme::PLAYER_2 };
     for (int option = 0; option < OPTION_COUNT; ++option)
     {
-        Theme::button(optionBounds(option), LABELS[option], colors[option], option == selection);
+        Theme::button(optionBounds(option), _(LABELS[option]), colors[option], option == selection);
     }
 
-    Theme::textCentered("ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR",
+    Theme::textCentered(_("ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR"),
                         Theme::CENTER_X, 514.0f, 24.0f, Theme::TEXT_MUTED);
 }

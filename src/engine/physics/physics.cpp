@@ -10,12 +10,12 @@ Physics::Physics()
     vy: velocidad en y (px/s)
     deltaTime: tiempo transcurrido (s)
 */
-void Physics::Gravity(float& vy, float deltaTime)
+void Physics::Gravity(float& vy, float deltaTime, float scale)
 {
     // En px/s^2, no m/s^2. Es 9.81 * 60: lo que antes se sumaba por frame (a 60 FPS)
     // pasado a por segundo, para que el juego se sienta igual que antes.
     const float gravityAcceleration = 588.6f;
-    vy += gravityAcceleration * deltaTime;
+    vy += gravityAcceleration * scale * deltaTime;
 }
 /*
     Friccion aplicada.

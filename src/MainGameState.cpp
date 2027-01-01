@@ -9,6 +9,7 @@
 #include "Screen.hpp"
 #include "SoundManager.hpp"
 #include "ecs/MatchEntities.hpp"
+#include "systems/AnimationSystem.hpp"
 #include "systems/BallSystem.hpp"
 #include "systems/PlayerSystem.hpp"
 #include "systems/QuakeSystem.hpp"
@@ -24,7 +25,8 @@ void MainGameState::init()
 {
     const StadiumInfo& info = Stadiums::get(stadium);
     stadiumView.init(info);
-    MatchEntities::create(registry, info.icyGround, info.quakes);
+    MatchEntities::create(registry, info.icyGround, info.quakes,
+                          { info.gravityScale, info.jumpScale });
     MatchEntities::loadSprites(registry);
 
     rules.reset();
@@ -89,6 +91,7 @@ void MainGameState::update(float deltaTime)
     const bool celebrating = goalBannerTimer > 0.0f;
     stadiumView.update(deltaTime, celebrating);
     QuakeSystem::update(registry, deltaTime);
+    AnimationSystem::update(registry, deltaTime);
     if (celebrating)
     {
         updateGoalBanner(deltaTime);

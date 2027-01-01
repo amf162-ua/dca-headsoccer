@@ -161,6 +161,7 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
     add_game_test(GiantHeadTest        test_giant_head)
     add_game_test(MatchSystemsTest     MatchSystemsTest)
     add_game_test(QuakeTest            QuakeTest)
+    add_game_test(AnimationTest        AnimationTest)
     if(ENABLE_GETTEXT)
         add_game_test(I18nTest         I18nTest)
         set_tests_properties(I18nTest PROPERTIES SKIP_RETURN_CODE 77) # Sin ningún idioma instalado en el sistema

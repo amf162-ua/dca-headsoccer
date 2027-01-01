@@ -36,6 +36,11 @@ namespace GameConfig
     constexpr float CROSSBAR_THICKNESS = 12.0f;
     constexpr float GOAL_TOP = PhysicsGeometry::groundY - GOAL_HEIGHT;
 
+    // Gravedad lunar (Estadio Lunar), respecto a la normal. Con la real, 0.17, los saltos se
+    // saldrían de la pantalla y cada uno duraría más de 8 segundos.
+    constexpr float MOON_GRAVITY = 0.45f;
+    constexpr float MOON_JUMP = 0.8f; // Se salta un 40 % más alto y se tarda casi el doble en caer
+
     // Temblores (Isla Celeste)
     constexpr float QUAKE_FIRST_WAIT = 6.0f;  // Segundos hasta el primero
     constexpr int QUAKE_MIN_WAIT = 9;         // Espera al azar entre dos temblores

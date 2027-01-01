@@ -9,10 +9,10 @@ extern "C" {
     La clase Body (posición, velocidad y forma) se usa directamente como un componente más.
 
     Entidades del partido:
-      - Jugador:  Player + Body + Controls + PlayerIntent + Kick + Sprite
+      - Jugador:  Player + Body + Controls + PlayerIntent + Kick + PlayerAnimation + Sprite
       - Pelota:   Ball + Body (y Sprite en la original)
       - Portería: Goal + Body (el larguero) + GoalSprites
-    El power-up y el estado del suelo y los temblores son únicos en el partido, así que van en registry.ctx().
+    El power-up y el suelo, la gravedad y los temblores son únicos en el partido, así que van en registry.ctx().
 */
 struct Player
 {
@@ -44,6 +44,14 @@ struct Kick
     float cooldown = 0.0f; // Tiempo que falta para poder volver a chutar
 };
 
+// Qué fotograma de la hoja de sprites se dibuja (ver AnimationSystem)
+struct PlayerAnimation
+{
+    int frame = 0;
+    float idleTime = 0.0f;    // Segundos, para la respiración
+    float runDistance = 0.0f; // Píxeles recorridos dentro del ciclo de carrera
+};
+
 struct Ball
 {
     bool extra = false; // true en la segunda pelota del power-up Multibalón
@@ -72,6 +80,13 @@ struct GoalSprites
 struct Ground
 {
     bool icy = false; // Con hielo los jugadores patinan
+};
+
+// Gravedad del estadio, respecto a la normal (en registry.ctx())
+struct Gravity
+{
+    float scale = 1.0f; // Jugadores y pelotas caen más despacio si es menor que 1
+    float jump = 1.0f;  // Impulso del salto
 };
 
 // Temblores de la isla flotante (en registry.ctx())

@@ -1,4 +1,5 @@
 #include "ResourcesManager.hpp"
+#include "systems/AnimationSystem.hpp"
 #include <cassert>
 #include <iostream>
 #include <stdexcept>
@@ -46,6 +47,14 @@ int main()
     Texture2D player2 = resources.getPlayerTexture(2);
     checkPlayerTexture(player1);
     checkPlayerTexture(player2);
+
+    // Las hojas de animación tienen que coincidir con lo que espera AnimationSystem
+    for (int number = 1; number <= 2; ++number)
+    {
+        const Texture2D& sheet = resources.getPlayerSheet(number);
+        assert(sheet.width == AnimationSystem::FRAME_COUNT * (int)AnimationSystem::FRAME_WIDTH);
+        assert(sheet.height == (int)AnimationSystem::FRAME_HEIGHT);
+    }
 
     bool rejectedInvalidPlayer = false;
     try

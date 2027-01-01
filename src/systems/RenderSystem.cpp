@@ -2,7 +2,9 @@
 
 #include <cmath>
 
+#include "AnimationSystem.hpp"
 #include "PlayerSystem.hpp"
+#include "GameConfig.hpp"
 #include "PowerUp.hpp"
 #include "ecs/Components.hpp"
 #include "ecs/MatchEntities.hpp"
@@ -91,11 +93,9 @@ namespace
     {
         for (const entt::entity entity : MatchEntities::players(registry))
         {
-            const auto [body, sprite] = registry.get<const Body, const Sprite>(entity);
-            // El destino es el cuerpo físico: el dibujo no cambia las colisiones
-            DrawTexturePro(sprite.texture,
-                           { 0.0f, 0.0f, (float)sprite.texture.width, (float)sprite.texture.height },
-                           body.getRect(), { 0.0f, 0.0f }, 0.0f, WHITE);
+            const auto [body, sprite, animation] = registry.get<const Body, const Sprite, const PlayerAnimation>(entity);
+            DrawTexturePro(sprite.texture, AnimationSystem::source(animation.frame),
+                           AnimationSystem::destination(body), { 0.0f, 0.0f }, 0.0f, WHITE);
         }
 
         if (powerUp.isActive(PowerUpType::FreezeOpponent))
@@ -105,18 +105,32 @@ namespace
         }
     }
 
-    // Naranja al chutar; dorado y rojo si tiene Súper Patada
-    void renderFeet(const entt::registry& registry, const PowerUp& powerUp)
+    // Estela de la patada y, con la Súper Patada, brillo dorado en la bota
+    void renderKickEffects(const entt::registry& registry, const PowerUp& powerUp)
     {
         for (const entt::entity entity : MatchEntities::players(registry))
         {
             const auto [player, kick, body] = registry.get<const Player, const Kick, const Body>(entity);
             const bool superKick = powerUp.isActive(PowerUpType::SuperKick) && powerUp.getOwner() == player.number;
             const Rectangle foot = PlayerSystem::footRect(player, kick, body);
-            DrawRectangleRec(foot, (kick.timer > 0.0f) ? ORANGE : (superKick ? GOLD : DARKGRAY));
+            const Vector2 center = { foot.x + foot.width / 2.0f, foot.y + foot.height / 2.0f };
             if (superKick)
             {
-                DrawRectangleLinesEx(foot, 2.0f, RED);
+                const float pulse = 0.5f + 0.5f * std::sin((float)GetTime() * 9.0f);
+                DrawCircleV(center, 15.0f + 3.0f * pulse, Fade(GOLD, 0.25f));
+                DrawCircleV(center, 9.0f + 2.0f * pulse, Fade(GOLD, 0.35f));
+            }
+
+            const float elapsed = GameConfig::KICK_COOLDOWN - kick.cooldown;
+            if (kick.cooldown > 0.0f && elapsed < GameConfig::KICK_DURATION)
+            {
+                // Arco por delante de la bota, que se desvanece
+                const Rectangle bounds = body.getRect();
+                const Vector2 hip = { bounds.x + bounds.width / 2.0f, bounds.y + bounds.height * 0.72f };
+                const float fade = 1.0f - elapsed / GameConfig::KICK_DURATION;
+                const float start = player.facingRight ? -5.0f : 130.0f;
+                DrawRing(hip, 54.0f, superKick ? 66.0f : 60.0f, start, start + 55.0f, 16,
+                         Fade(superKick ? GOLD : WHITE, 0.75f * fade));
             }
         }
     }
@@ -191,8 +205,8 @@ namespace RenderSystem
         const PowerUp& powerUp = registry.ctx().get<PowerUp>();
         renderGoals(registry);
         renderPowerUp(powerUp);
+        renderKickEffects(registry, powerUp); // Detrás del jugador, para no tapar la bota
         renderPlayers(registry, powerUp);
         renderBalls(registry, powerUp, plasmaBall);
-        renderFeet(registry, powerUp);
     }
 }

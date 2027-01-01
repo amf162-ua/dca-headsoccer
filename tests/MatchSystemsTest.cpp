@@ -1,8 +1,10 @@
 #include "GameConfig.hpp"
 #include "PowerUp.hpp"
+#include "Stadium.hpp"
 #include "ecs/MatchEntities.hpp"
 #include "systems/BallSystem.hpp"
 #include "systems/PlayerSystem.hpp"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <iostream>
@@ -69,6 +71,55 @@ void testIceSlides()
     registry.get<PlayerIntent>(p1).direction = 1;
     PlayerSystem::applyIntents(registry, FRAME);
     assert(approximatelyEqual(registry.get<Body>(p1).getVelocity().x, 15.0f));
+}
+
+// Salto completo: altura máxima y segundos en el aire
+void measureJump(Gravity gravity, float& height, float& airTime)
+{
+    entt::registry registry;
+    MatchEntities::create(registry, false, false, gravity);
+    const entt::entity p1 = player(registry, 1);
+    const float startY = registry.get<Body>(p1).getPosition().y;
+    registry.get<PlayerIntent>(p1).jump = true;
+    PlayerSystem::applyIntents(registry, FRAME);
+
+    height = 0.0f;
+    airTime = 0.0f;
+    while (!registry.get<Player>(p1).grounded)
+    {
+        PlayerSystem::move(registry, FRAME);
+        height = std::max(height, startY - registry.get<Body>(p1).getPosition().y);
+        airTime += FRAME;
+        assert(airTime < 10.0f);
+    }
+}
+
+void testMoonGravity()
+{
+    const StadiumInfo& lunar = Stadiums::get(StadiumId::Lunar);
+    const Gravity moon = { lunar.gravityScale, lunar.jumpScale };
+    assert(moon.scale < 1.0f);
+
+    float earthHeight = 0.0f, earthTime = 0.0f, moonHeight = 0.0f, moonTime = 0.0f;
+    measureJump({}, earthHeight, earthTime);
+    measureJump(moon, moonHeight, moonTime);
+    assert(moonHeight > earthHeight * 1.3f && moonTime > earthTime * 1.6f);
+    assert(PhysicsGeometry::groundY - PhysicsGeometry::playerHeight - moonHeight > 0.0f); // No se sale por arriba
+
+    // La pelota también cae más despacio
+    entt::registry earthMatch, moonMatch;
+    MatchEntities::create(earthMatch);
+    MatchEntities::create(moonMatch, false, false, moon);
+    BallSystem::move(earthMatch, FRAME);
+    BallSystem::move(moonMatch, FRAME);
+    const float earthSpeed = earthMatch.get<Body>(MatchEntities::mainBall(earthMatch)).getVelocity().y;
+    const float moonSpeed = moonMatch.get<Body>(MatchEntities::mainBall(moonMatch)).getVelocity().y;
+    assert(approximatelyEqual(moonSpeed, earthSpeed * moon.scale));
+
+    for (int i = 0; i < Stadiums::count(); ++i)
+    {
+        assert(Stadiums::at(i).id == StadiumId::Lunar || Stadiums::at(i).gravityScale == 1.0f);
+    }
 }
 
 void testFreezeOnlyAffectsRival()
@@ -156,6 +207,7 @@ int main()
     testKickoff();
     testRunAndJump();
     testIceSlides();
+    testMoonGravity();
     testFreezeOnlyAffectsRival();
     testGiantHeadKeepsFeetOnGround();
     testPlayersDoNotOverlap();

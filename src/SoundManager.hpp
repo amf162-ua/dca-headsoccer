@@ -21,6 +21,7 @@ enum class SoundId
     Tick,
     MenuMove,
     MenuSelect,
+    Rumble,
     Count
 };
 

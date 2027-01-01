@@ -37,7 +37,7 @@ del registro (`registry.ctx()`).
 
 1. Mueve a los jugadores y resuelve sus choques.
 2. Comprueba si alguien recoge el power-up y actualiza sus efectos.
-3. Mueve las pelotas y resuelve sus rebotes.
+3. Mueve las pelotas y resuelve sus rebotes. Si la isla tiembla, las del suelo saltan.
 4. Comprueba si hay gol. Si lo hay, el fotograma acaba aquí.
 5. Resuelve los choques y las patadas de los jugadores a las pelotas.
 
@@ -46,6 +46,8 @@ Las velocidades, tamaños y coeficientes de rebote están en `src/GameConfig.hpp
 ## Añadir cosas
 
 - **Un power-up**: los pasos están en `src/PowerUp.hpp`.
-- **Un estadio**: una entrada nueva en `src/Stadium.cpp`.
+- **Un estadio**: una entrada nueva en `src/Stadium.cpp`. Si tiene animaciones propias, van en
+  `src/ui/` y las llama `StadiumView`, como `SkyIsland`. Los temblores se activan con `quakes`
+  y se ajustan con los valores `QUAKE_*` de `src/GameConfig.hpp`.
 - **Un comportamiento de las entidades**: un componente en `src/ecs/Components.hpp` con sus
   datos y una función en el sistema que corresponda, llamada desde `simulate`.

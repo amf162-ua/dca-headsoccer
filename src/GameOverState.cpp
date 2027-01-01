@@ -136,6 +136,10 @@ void GameOverState::render()
     {
         DrawTexture(resources.getTexture(stadiumInfo.backgroundSprite), 0, 0, WHITE);
     }
+    if (stadiumInfo.standSprite != nullptr)
+    {
+        DrawTexture(resources.getTexture(stadiumInfo.standSprite), 0, 0, WHITE);
+    }
     if (stadiumInfo.grassSprite != nullptr)
     {
         DrawTexture(resources.getTexture(stadiumInfo.grassSprite), 0, 600, WHITE);

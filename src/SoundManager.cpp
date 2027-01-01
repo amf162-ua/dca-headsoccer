@@ -19,7 +19,8 @@ namespace
         "sounds/freeze.wav",
         "sounds/tick.wav",
         "sounds/menu_move.wav",
-        "sounds/menu_select.wav"
+        "sounds/menu_select.wav",
+        "sounds/rumble.wav"
     };
     static_assert(sizeof(SOUND_FILES) / sizeof(SOUND_FILES[0]) == static_cast<std::size_t>(SoundId::Count),
                   "Cada SoundId necesita su fichero");

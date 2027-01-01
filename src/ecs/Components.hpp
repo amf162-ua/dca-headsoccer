@@ -12,7 +12,7 @@ extern "C" {
       - Jugador:  Player + Body + Controls + PlayerIntent + Kick + Sprite
       - Pelota:   Ball + Body (y Sprite en la original)
       - Portería: Goal + Body (el larguero) + GoalSprites
-    El power-up y el estado del suelo son únicos en el partido, así que van en registry.ctx().
+    El power-up y el estado del suelo y los temblores son únicos en el partido, así que van en registry.ctx().
 */
 struct Player
 {
@@ -72,4 +72,14 @@ struct GoalSprites
 struct Ground
 {
     bool icy = false; // Con hielo los jugadores patinan
+};
+
+// Temblores de la isla flotante (en registry.ctx())
+struct Quake
+{
+    bool enabled = false;  // Solo en la Isla Celeste
+    bool active = false;   // Avisando o temblando
+    float wait = 0.0f;     // Segundos hasta el próximo temblor
+    float elapsed = 0.0f;  // Segundos desde que empezó el aviso
+    float clock = 0.0f;    // Tiempo total, para el vaivén de la isla
 };

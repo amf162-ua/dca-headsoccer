@@ -11,6 +11,7 @@
 #include "ecs/MatchEntities.hpp"
 #include "systems/BallSystem.hpp"
 #include "systems/PlayerSystem.hpp"
+#include "systems/QuakeSystem.hpp"
 #include "systems/RenderSystem.hpp"
 #include "ui/MatchHud.hpp"
 
@@ -23,7 +24,7 @@ void MainGameState::init()
 {
     const StadiumInfo& info = Stadiums::get(stadium);
     stadiumView.init(info);
-    MatchEntities::create(registry, info.icyGround);
+    MatchEntities::create(registry, info.icyGround, info.quakes);
     MatchEntities::loadSprites(registry);
 
     rules.reset();
@@ -87,6 +88,7 @@ void MainGameState::update(float deltaTime)
     // El público se anima siempre, también durante el cartel de gol (lo celebra)
     const bool celebrating = goalBannerTimer > 0.0f;
     stadiumView.update(deltaTime, celebrating);
+    QuakeSystem::update(registry, deltaTime);
     if (celebrating)
     {
         updateGoalBanner(deltaTime);
@@ -143,6 +145,7 @@ void MainGameState::simulate(float deltaTime)
     PlayerSystem::applyGiantHead(registry);
 
     BallSystem::move(registry, ballDeltaTime);
+    QuakeSystem::shakeBalls(registry);
     if (const int scorer = BallSystem::findScorer(registry); scorer != 0)
     {
         scoreGoal(scorer);
@@ -166,10 +169,20 @@ void MainGameState::render()
     const Color accent = Stadiums::get(stadium).accent;
 
     Screen::begin();
-    stadiumView.render();
+    stadiumView.renderBackground();
+
+    // Todo lo que está sobre el campo se mueve con él; el marcador se queda quieto
+    const Quake& quake = registry.ctx().get<Quake>();
+    Screen::pushOffset(QuakeSystem::offset(quake));
+    stadiumView.renderField(QuakeSystem::intensity(quake));
     RenderSystem::render(registry, stadium == StadiumId::Lunar);
+    Screen::popOffset();
+
+    stadiumView.renderForeground();
     MatchHud::render(rules, registry.ctx().get<PowerUp>(), accent);
+    Screen::pushOffset(QuakeSystem::offset(quake));
     debug.render(registry, lastDeltaTime);
+    Screen::popOffset();
 
     if (goalBannerTimer > 0.0f)
     {

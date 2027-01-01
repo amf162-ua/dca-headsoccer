@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: head-soccer-clash 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 18:59+0100\n"
+"POT-Creation-Date: 2027-01-01 19:36+0100\n"
 "PO-Revision-Date: 2026-12-28 11:44+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -26,43 +26,43 @@ msgstr "¡GANA EL JUGADOR 2!"
 msgid "¡EMPATE!"
 msgstr "¡EMPATE!"
 
-#: src/GameOverState.cpp:146
+#: src/GameOverState.cpp:150
 msgid "VICTORIA POR ABANDONO"
 msgstr "VICTORIA POR ABANDONO"
 
-#: src/GameOverState.cpp:146
+#: src/GameOverState.cpp:150
 msgid "FIN DEL PARTIDO"
 msgstr "FIN DEL PARTIDO"
 
-#: src/GameOverState.cpp:164
+#: src/GameOverState.cpp:168
 msgid "REVANCHA"
 msgstr "REVANCHA"
 
-#: src/GameOverState.cpp:164
+#: src/GameOverState.cpp:168
 msgid "MENÚ"
 msgstr "MENÚ"
 
-#: src/GameOverState.cpp:170
+#: src/GameOverState.cpp:174
 msgid "R: REVANCHA      M: MENÚ"
 msgstr "R: REVANCHA      M: MENÚ"
 
-#: src/MenuState.cpp:156
+#: src/MenuState.cpp:171
 msgid "DISPONIBLE"
 msgstr "DISPONIBLE"
 
-#: src/MenuState.cpp:156 src/MenuState.cpp:283
+#: src/MenuState.cpp:171 src/MenuState.cpp:298
 msgid "PRÓXIMAMENTE"
 msgstr "PRÓXIMAMENTE"
 
-#: src/MenuState.cpp:245
+#: src/MenuState.cpp:260
 msgid "SELECCIONA TU CANCHA"
 msgstr "SELECCIONA TU CANCHA"
 
-#: src/MenuState.cpp:279
+#: src/MenuState.cpp:294
 msgid "JUGAR"
 msgstr "JUGAR"
 
-#: src/MenuState.cpp:286
+#: src/MenuState.cpp:301
 msgid "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR"
 msgstr "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR"
 
@@ -86,47 +86,55 @@ msgstr "CONGELAR RIVAL"
 msgid "CABEZA GIGANTE"
 msgstr "CABEZA GIGANTE"
 
-#: src/Stadium.cpp:76
+#: src/Stadium.cpp:91
 msgid "CANCHA CLÁSICA"
 msgstr "CANCHA CLÁSICA"
 
-#: src/Stadium.cpp:76
+#: src/Stadium.cpp:91
 msgid "El campo de siempre. ¡A jugar!"
 msgstr "El campo de siempre. ¡A jugar!"
 
-#: src/Stadium.cpp:81
+#: src/Stadium.cpp:96
 msgid "ESTADIO DEL TURIA"
 msgstr "ESTADIO DEL TURIA"
 
-#: src/Stadium.cpp:81
+#: src/Stadium.cpp:96
 msgid "Gradas naranjas y ambiente mediterráneo."
 msgstr "Gradas naranjas y ambiente mediterráneo."
 
-#: src/Stadium.cpp:86
+#: src/Stadium.cpp:101
 msgid "ESTADIO LUNAR"
 msgstr "ESTADIO LUNAR"
 
-#: src/Stadium.cpp:86
+#: src/Stadium.cpp:101
 msgid "Partido espacial sobre la superficie lunar."
 msgstr "Partido espacial sobre la superficie lunar."
 
-#: src/Stadium.cpp:95
+#: src/Stadium.cpp:110
 msgid "ESTADIO POLAR"
 msgstr "ESTADIO POLAR"
 
-#: src/Stadium.cpp:95
+#: src/Stadium.cpp:110
 msgid "Pista de hielo: ¡cuidado, que se patina!"
 msgstr "Pista de hielo: ¡cuidado, que se patina!"
 
-#: src/Stadium.cpp:104
+#: src/Stadium.cpp:119
+msgid "ISLA CELESTE"
+msgstr "ISLA CELESTE"
+
+#: src/Stadium.cpp:119
+msgid "Ruinas flotantes: ¡agárrate cuando tiemblen!"
+msgstr "Ruinas flotantes: ¡agárrate cuando tiemblen!"
+
+#: src/Stadium.cpp:129
 msgid "CIUDAD NOCTURNA"
 msgstr "CIUDAD NOCTURNA"
 
-#: src/Stadium.cpp:104 src/Stadium.cpp:106
+#: src/Stadium.cpp:129 src/Stadium.cpp:131
 msgid "Un nuevo escenario llegará pronto."
 msgstr "Un nuevo escenario llegará pronto."
 
-#: src/Stadium.cpp:106
+#: src/Stadium.cpp:131
 msgid "PLAYA TROPICAL"
 msgstr "PLAYA TROPICAL"
 

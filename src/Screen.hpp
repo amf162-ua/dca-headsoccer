@@ -24,6 +24,10 @@ namespace Screen
     void begin();
     void end();
 
+    // Desplaza lo que se dibuje entre las dos llamadas (temblores)
+    void pushOffset(Vector2 offset);
+    void popOffset();
+
     Vector2 mousePosition();   // Usar en lugar de GetMousePosition()
     void updateFullscreen();   // F11 cambia entre ventana y pantalla completa
 }

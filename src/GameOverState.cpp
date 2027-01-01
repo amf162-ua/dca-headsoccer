@@ -159,7 +159,7 @@ void GameOverState::render()
     Theme::textCentered(std::to_string(finalScoreP1), 420.0f, 278.0f, 140.0f, Theme::TEXT);
     Theme::textCentered("-", Theme::CENTER_X, 278.0f, 140.0f, Theme::TEXT_MUTED);
     Theme::textCentered(std::to_string(finalScoreP2), 660.0f, 278.0f, 140.0f, Theme::TEXT);
-    Theme::textCentered(stadiumInfo.name, Theme::CENTER_X, 410.0f, 32.0f, stadiumInfo.accent);
+    Theme::textCentered(_(stadiumInfo.name), Theme::CENTER_X, 410.0f, 32.0f, stadiumInfo.accent);
 
     const char *const optionLabels[OPTION_COUNT] = {_("REVANCHA"), _("MENÚ")};
     for (int option = 0; option < OPTION_COUNT; ++option)

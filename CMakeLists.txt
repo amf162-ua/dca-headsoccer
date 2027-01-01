@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(HeadSoccerClash VERSION 1.0.0 LANGUAGES CXX C)
+if(WIN32)
+    enable_language(RC)
+endif()
 include(GNUInstallDirs)
 
 # Usar el estándar C++17 de forma estricta
@@ -11,9 +14,10 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 # ==========================================
-# DEPENDENCIAS EXTERNAS (Raylib desde GitHub)
+# DEPENDENCIAS EXTERNAS (Raylib y EnTT desde GitHub)
 # ==========================================
 include(cmake/Dependencies.cmake)
+include(cmake/Gettext.cmake)
 
 # ==========================================
 # DETECCIÓN DE CÓDIGO Y CABECERAS
@@ -23,37 +27,47 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 # ==========================================
 # CREACIÓN DEL EJECUTABLE Y ENLAZADO
 # ==========================================
-add_executable(game ${SOURCES})
+add_executable(head-soccer-clash ${SOURCES})
 
-if(MSVC)
-    target_compile_options(game PRIVATE /W4 /utf-8)
-else()
-    target_compile_options(game PRIVATE -Wall -Wextra -Wno-unused-parameter)
+if(WIN32)
+    # Icono del .exe y aplicación de ventana, sin la consola negra detrás
+    target_sources(head-soccer-clash PRIVATE packaging/head-soccer-clash.rc)
+    set_target_properties(head-soccer-clash PROPERTIES WIN32_EXECUTABLE ON)
+    if(MSVC)
+        target_link_options(head-soccer-clash PRIVATE /ENTRY:mainCRTStartup)
+    endif()
 endif()
 
-target_include_directories(game PRIVATE
+if(MSVC)
+    target_compile_options(head-soccer-clash PRIVATE /W4 /utf-8)
+else()
+    target_compile_options(head-soccer-clash PRIVATE -Wall -Wextra -Wno-unused-parameter)
+endif()
+
+target_include_directories(head-soccer-clash PRIVATE
     "${PROJECT_SOURCE_DIR}/src"
     "${PROJECT_SOURCE_DIR}/src/engine"
     "${PROJECT_SOURCE_DIR}/src/engine/debug"
     "${PROJECT_SOURCE_DIR}/src/engine/physics"
 )
 
-target_compile_definitions(game PRIVATE
+target_compile_definitions(head-soccer-clash PRIVATE
     GAME_INSTALL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/head-soccer-clash"
 )
 
-add_custom_command(TARGET game POST_BUILD
+add_custom_command(TARGET head-soccer-clash POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${PROJECT_SOURCE_DIR}/assets"
-        "$<TARGET_FILE_DIR:game>/assets"
+        "$<TARGET_FILE_DIR:head-soccer-clash>/assets"
 )
 
 # Enlazado unificado: Raylib aporta sus cabeceras y librerías del sistema
-target_link_libraries(game PRIVATE raylib)
+target_link_libraries(head-soccer-clash PRIVATE raylib EnTT::EnTT)
+target_use_gettext(head-soccer-clash)
 
 if(EMSCRIPTEN)
-    set_target_properties(game PROPERTIES SUFFIX ".html")
-    target_link_options(game PRIVATE
+    set_target_properties(head-soccer-clash PROPERTIES SUFFIX ".html")
+    target_link_options(head-soccer-clash PRIVATE
         -sUSE_GLFW=3
         -sASYNCIFY
         -sALLOW_MEMORY_GROWTH=1
@@ -61,16 +75,30 @@ if(EMSCRIPTEN)
         "--shell-file=${raylib_SOURCE_DIR}/src/minshell.html"
     )
 elseif(MINGW)
-    target_link_options(game PRIVATE -static)
+    target_link_options(head-soccer-clash PRIVATE -static)
 endif()
 
 # ==========================================
-# REGLAS DE INSTALACIÓN (para .deb y make install)
+# REGLAS DE INSTALACIÓN (paquetes y make install)
 # ==========================================
-install(TARGETS game RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-install(DIRECTORY assets/
-    DESTINATION "${CMAKE_INSTALL_DATADIR}/head-soccer-clash/assets"
-)
+if(WIN32)
+    # En Windows va todo en la misma carpeta: el juego busca assets/ y locale/ junto al .exe
+    set(GAME_BIN_DIR ".")
+    set(GAME_ASSETS_DIR "assets")
+    set(GAME_LOCALE_DIR "locale")
+else()
+    set(GAME_BIN_DIR "${CMAKE_INSTALL_BINDIR}")
+    set(GAME_ASSETS_DIR "${CMAKE_INSTALL_DATADIR}/head-soccer-clash/assets")
+    set(GAME_LOCALE_DIR "${CMAKE_INSTALL_LOCALEDIR}")
+endif()
+
+install(TARGETS head-soccer-clash RUNTIME DESTINATION "${GAME_BIN_DIR}")
+install(DIRECTORY assets/ DESTINATION "${GAME_ASSETS_DIR}")
+if(ENABLE_GETTEXT)
+    install(DIRECTORY "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/locale/"
+        DESTINATION "${GAME_LOCALE_DIR}"
+    )
+endif()
 
 if(UNIX AND NOT EMSCRIPTEN)
     install(FILES
@@ -101,9 +129,12 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
         "${PROJECT_SOURCE_DIR}/src/engine/debug"
         "${PROJECT_SOURCE_DIR}/src/engine/physics"
     )
-    target_link_libraries(game_core PUBLIC raylib)
+    target_link_libraries(game_core PUBLIC raylib EnTT::EnTT)
+    target_use_gettext(game_core)
     if(MSVC)
         target_compile_options(game_core PUBLIC /utf-8)
+    elseif(MINGW)
+        target_link_options(game_core PUBLIC -static) # Los tests tampoco necesitan DLLs
     endif()
 
     # Para añadir un test: add_game_test(<nombre en CTest> <fichero de tests/ sin .cpp>)
@@ -114,7 +145,7 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
         target_compile_options(${test_file} PRIVATE $<IF:$<CXX_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>)
         # Se ejecutan en bin/<Config>, donde POST_BUILD ya copió assets/
         add_test(NAME ${test_name} COMMAND ${test_file}
-                 WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
+                 WORKING_DIRECTORY $<TARGET_FILE_DIR:head-soccer-clash>)
     endfunction()
 
     add_game_test(MatchRulesTest       MatchRulesTest)
@@ -128,10 +159,15 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
     add_game_test(ScreenTest           ScreenTest)
     add_game_test(CollisionTest        CollisionTest)
     add_game_test(GiantHeadTest        test_giant_head)
+    add_game_test(MatchSystemsTest     MatchSystemsTest)
+    if(ENABLE_GETTEXT)
+        add_game_test(I18nTest         I18nTest)
+        set_tests_properties(I18nTest PROPERTIES SKIP_RETURN_CODE 77) # Sin ningún idioma instalado en el sistema
+    endif()
 endif()
 
 # ==========================================
-# EMPAQUETADO CON CPack (DEB para Linux/Debian)
+# EMPAQUETADO CON CPack (DEB en Linux, instalador .exe y .zip en Windows)
 # ==========================================
 set(CPACK_PACKAGE_NAME "head-soccer-clash")
 set(CPACK_PACKAGE_VENDOR "DCA Team")
@@ -149,6 +185,26 @@ if(UNIX AND NOT APPLE AND NOT EMSCRIPTEN)
     set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
     set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
     set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
+elseif(WIN32)
+    set(CPACK_GENERATOR "NSIS;ZIP")
+    set(CPACK_PACKAGE_FILE_NAME "head-soccer-clash-${PROJECT_VERSION}-win64")
+    set(CPACK_PACKAGE_INSTALL_DIRECTORY "Head Soccer Clash")
+
+    # NSIS pide la licencia con extensión .txt
+    configure_file(LICENSE "${CMAKE_BINARY_DIR}/LICENSE.txt" COPYONLY)
+    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_BINARY_DIR}/LICENSE.txt")
+
+    set(CPACK_NSIS_DISPLAY_NAME "Head Soccer Clash")
+    set(CPACK_NSIS_PACKAGE_NAME "Head Soccer Clash")
+    set(CPACK_NSIS_MUI_ICON "${PROJECT_SOURCE_DIR}/packaging/head-soccer-clash.ico")
+    set(CPACK_NSIS_MUI_UNIICON "${PROJECT_SOURCE_DIR}/packaging/head-soccer-clash.ico")
+    set(CPACK_NSIS_INSTALLED_ICON_NAME "head-soccer-clash.exe")
+    set(CPACK_NSIS_ENABLE_UNINSTALL_BEFORE_INSTALL ON)
+
+    # Accesos directos del menú Inicio y del escritorio
+    set(CPACK_NSIS_EXECUTABLES_DIRECTORY ".")
+    set(CPACK_PACKAGE_EXECUTABLES "head-soccer-clash;Head Soccer Clash")
+    set(CPACK_CREATE_DESKTOP_LINKS "head-soccer-clash")
 endif()
 
 include(CPack)

@@ -53,8 +53,8 @@ def main():
                         raise RuntimeError("Falta un resultado de compilacion: " + str(path))
 
             # Make debe considerar terminado el trabajo, sin tareas pendientes.
-            subprocess.run(["make", *options, "-q", "bin/game"], cwd=root, check=True)
-            digest = hashlib.sha256((root / "bin/game").read_bytes()).hexdigest()
+            subprocess.run(["make", *options, "-q", "bin/head-soccer-clash"], cwd=root, check=True)
+            digest = hashlib.sha256((root / "bin/head-soccer-clash").read_bytes()).hexdigest()
             if reference_hash is None:
                 reference_hash = digest
             if digest != reference_hash:

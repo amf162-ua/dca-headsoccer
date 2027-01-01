@@ -53,6 +53,8 @@ Cumpliendo con los requerimientos del primer hito del proyecto, el renderizado d
 
 ## 5. Componentes de Software y Estructura del Código
 
+> Este era el diseño inicial. La organización actual, con EnTT, está en [ARQUITECTURA.md](./ARQUITECTURA.md).
+
 El proyecto se estructurará modularmente en C++ bajo los siguientes componentes principales:
 
 1. **`GameManager` / `StateMachine`:** Clase encargada de administrar la pila de estados de la aplicación (`GameState`), gestionando las transiciones de pantalla sin acoplar la lógica de juego al bucle de eventos principal.

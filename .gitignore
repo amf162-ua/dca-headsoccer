@@ -36,7 +36,6 @@
 *.exe
 *.out
 *.app
-game
 
 # IDE settings
 .vscode/
@@ -59,3 +58,4 @@ debian/files
 debian/*.log
 debian/*.substvars
 vendor/raylib-*/
+vendor/entt-*/

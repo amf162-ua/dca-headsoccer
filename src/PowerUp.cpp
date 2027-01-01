@@ -1,4 +1,5 @@
 #include "PowerUp.hpp"
+#include "I18n.hpp"
 #include "physics/PhysicsGeometry.hpp"
 #include <cmath>
 
@@ -17,11 +18,11 @@ namespace
 
     // Todos los power-ups del juego. Al aparecer el objeto se elige uno al azar.
    const PowerUpInfo POWER_UPS[] = {
-        { PowerUpType::SlowBall,       "PELOTA LENTA",   12.0f, VIOLET },
-        { PowerUpType::MultiBall,      "MULTIBALÓN",      6.0f, ORANGE },
-        { PowerUpType::SuperKick,      "SÚPER PATADA",    8.0f, RED },
-        { PowerUpType::FreezeOpponent, "CONGELAR RIVAL",  3.5f, SKYBLUE },
-        { PowerUpType::GiantHead,      "CABEZA GIGANTE",  5.0f, LIME }
+        { PowerUpType::SlowBall,       N_("PELOTA LENTA"),   12.0f, VIOLET },
+        { PowerUpType::MultiBall,      N_("MULTIBALÓN"),      6.0f, ORANGE },
+        { PowerUpType::SuperKick,      N_("SÚPER PATADA"),    8.0f, RED },
+        { PowerUpType::FreezeOpponent, N_("CONGELAR RIVAL"),  3.5f, SKYBLUE },
+        { PowerUpType::GiantHead,      N_("CABEZA GIGANTE"),  5.0f, LIME }
     };
     constexpr int POWER_UP_COUNT = sizeof(POWER_UPS) / sizeof(POWER_UPS[0]);
 }

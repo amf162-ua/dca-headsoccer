@@ -1,4 +1,5 @@
 #include "Stadium.hpp"
+#include "I18n.hpp"
 
 namespace
 {
@@ -72,17 +73,17 @@ namespace
 
     // Orden en el que aparecen en el carrusel del menú.
     const StadiumInfo STADIUMS[] = {
-        { StadiumId::Classic, "CANCHA CLÁSICA", "El campo de siempre. ¡A jugar!",
+        { StadiumId::Classic, N_("CANCHA CLÁSICA"), N_("El campo de siempre. ¡A jugar!"),
           { 92, 220, 126, 255 }, true,
           "sprites/classic_background.png", "sprites/classic_grass.png",
           CLASSIC_CROWD_ZONES, lengthOf(CLASSIC_CROWD_ZONES),
           CLASSIC_SHIRTS, lengthOf(CLASSIC_SHIRTS) },
-        { StadiumId::Turia, "ESTADIO DEL TURIA", "Gradas naranjas y ambiente mediterráneo.",
+        { StadiumId::Turia, N_("ESTADIO DEL TURIA"), N_("Gradas naranjas y ambiente mediterráneo."),
           { 238, 110, 40, 255 }, true,
           "sprites/turia_background.png", "sprites/turia_grass.png",
           TURIA_CROWD_ZONES, lengthOf(TURIA_CROWD_ZONES),
           TURIA_SHIRTS, lengthOf(TURIA_SHIRTS) },
-      { StadiumId::Lunar, "ESTADIO LUNAR", "Partido espacial sobre la superficie lunar.",
+      { StadiumId::Lunar, N_("ESTADIO LUNAR"), N_("Partido espacial sobre la superficie lunar."),
           { 180, 195, 220, 255 }, true,
           "sprites/moon_background.png", "sprites/moon_ground.png",
           LUNAR_CROWD_ZONES, lengthOf(LUNAR_CROWD_ZONES),
@@ -91,7 +92,7 @@ namespace
           "sprites/martian_base.png", "sprites/martian_suit.png",
           88, 6.5f, 9.5f,
           false },                                                 // Suelo normal
-        { StadiumId::Polar, "ESTADIO POLAR", "Pista de hielo: ¡cuidado, que se patina!",
+        { StadiumId::Polar, N_("ESTADIO POLAR"), N_("Pista de hielo: ¡cuidado, que se patina!"),
           { 120, 210, 245, 255 }, true,
           "sprites/ice_background.png", "sprites/ice_ground.png",
           POLAR_CROWD_ZONES, lengthOf(POLAR_CROWD_ZONES),
@@ -100,9 +101,9 @@ namespace
           nullptr, nullptr,
           55, 9.0f, 16.0f,
           true },
-        { StadiumId::NightCity, "CIUDAD NOCTURNA", "Un nuevo escenario llegará pronto.",
+        { StadiumId::NightCity, N_("CIUDAD NOCTURNA"), N_("Un nuevo escenario llegará pronto."),
           { 93, 150, 255, 255 }, false, nullptr, nullptr },
-        { StadiumId::TropicalBeach, "PLAYA TROPICAL", "Un nuevo escenario llegará pronto.",
+        { StadiumId::TropicalBeach, N_("PLAYA TROPICAL"), N_("Un nuevo escenario llegará pronto."),
           { 255, 190, 75, 255 }, false, nullptr, nullptr }
     };
     constexpr int STADIUM_COUNT = sizeof(STADIUMS) / sizeof(STADIUMS[0]);

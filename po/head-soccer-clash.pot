@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:44+0100\n"
+"POT-Creation-Date: 2027-01-01 18:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -67,4 +67,113 @@ msgstr ""
 
 #: src/MenuState.cpp:286
 msgid "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR"
+msgstr ""
+
+#: src/PowerUp.cpp:21
+msgid "PELOTA LENTA"
+msgstr ""
+
+#: src/PowerUp.cpp:22
+msgid "MULTIBALÓN"
+msgstr ""
+
+#: src/PowerUp.cpp:23
+msgid "SÚPER PATADA"
+msgstr ""
+
+#: src/PowerUp.cpp:24
+msgid "CONGELAR RIVAL"
+msgstr ""
+
+#: src/PowerUp.cpp:25
+msgid "CABEZA GIGANTE"
+msgstr ""
+
+#: src/Stadium.cpp:76
+msgid "CANCHA CLÁSICA"
+msgstr ""
+
+#: src/Stadium.cpp:76
+msgid "El campo de siempre. ¡A jugar!"
+msgstr ""
+
+#: src/Stadium.cpp:81
+msgid "ESTADIO DEL TURIA"
+msgstr ""
+
+#: src/Stadium.cpp:81
+msgid "Gradas naranjas y ambiente mediterráneo."
+msgstr ""
+
+#: src/Stadium.cpp:86
+msgid "ESTADIO LUNAR"
+msgstr ""
+
+#: src/Stadium.cpp:86
+msgid "Partido espacial sobre la superficie lunar."
+msgstr ""
+
+#: src/Stadium.cpp:95
+msgid "ESTADIO POLAR"
+msgstr ""
+
+#: src/Stadium.cpp:95
+msgid "Pista de hielo: ¡cuidado, que se patina!"
+msgstr ""
+
+#: src/Stadium.cpp:104
+msgid "CIUDAD NOCTURNA"
+msgstr ""
+
+#: src/Stadium.cpp:104 src/Stadium.cpp:106
+msgid "Un nuevo escenario llegará pronto."
+msgstr ""
+
+#: src/Stadium.cpp:106
+msgid "PLAYA TROPICAL"
+msgstr ""
+
+#: src/ui/MatchHud.cpp:26
+#, c-format
+msgid "Salta para recoger: %s"
+msgstr ""
+
+#: src/ui/MatchHud.cpp:49
+msgid "J1"
+msgstr ""
+
+#: src/ui/MatchHud.cpp:50
+msgid "J2"
+msgstr ""
+
+#: src/ui/MatchHud.cpp:65
+msgid "¡GOL DEL JUGADOR 1!"
+msgstr ""
+
+#: src/ui/MatchHud.cpp:65
+msgid "¡GOL DEL JUGADOR 2!"
+msgstr ""
+
+#: src/ui/PauseMenu.cpp:11
+msgid "CONTINUAR"
+msgstr ""
+
+#: src/ui/PauseMenu.cpp:12
+msgid "ABANDONA EL JUGADOR 1"
+msgstr ""
+
+#: src/ui/PauseMenu.cpp:13
+msgid "ABANDONA EL JUGADOR 2"
+msgstr ""
+
+#: src/ui/PauseMenu.cpp:87
+msgid "PAUSA"
+msgstr ""
+
+#: src/ui/PauseMenu.cpp:88
+msgid "Quien abandona pierde el partido"
+msgstr ""
+
+#: src/ui/PauseMenu.cpp:96
+msgid "ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR"
 msgstr ""

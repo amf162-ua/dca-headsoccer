@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: head-soccer-clash 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:44+0100\n"
+"POT-Creation-Date: 2027-01-01 18:59+0100\n"
 "PO-Revision-Date: 2026-12-28 11:44+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -65,3 +65,112 @@ msgstr "PLAY"
 #: src/MenuState.cpp:286
 msgid "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR"
 msgstr "ARROWS / A-D: CHOOSE     ENTER: PLAY     MOUSE: NAVIGATE"
+
+#: src/PowerUp.cpp:21
+msgid "PELOTA LENTA"
+msgstr "SLOW BALL"
+
+#: src/PowerUp.cpp:22
+msgid "MULTIBALÓN"
+msgstr "MULTIBALL"
+
+#: src/PowerUp.cpp:23
+msgid "SÚPER PATADA"
+msgstr "SUPER KICK"
+
+#: src/PowerUp.cpp:24
+msgid "CONGELAR RIVAL"
+msgstr "FREEZE RIVAL"
+
+#: src/PowerUp.cpp:25
+msgid "CABEZA GIGANTE"
+msgstr "GIANT HEAD"
+
+#: src/Stadium.cpp:76
+msgid "CANCHA CLÁSICA"
+msgstr "CLASSIC PITCH"
+
+#: src/Stadium.cpp:76
+msgid "El campo de siempre. ¡A jugar!"
+msgstr "The good old pitch. Let's play!"
+
+#: src/Stadium.cpp:81
+msgid "ESTADIO DEL TURIA"
+msgstr "TURIA STADIUM"
+
+#: src/Stadium.cpp:81
+msgid "Gradas naranjas y ambiente mediterráneo."
+msgstr "Orange stands and a Mediterranean feel."
+
+#: src/Stadium.cpp:86
+msgid "ESTADIO LUNAR"
+msgstr "LUNAR STADIUM"
+
+#: src/Stadium.cpp:86
+msgid "Partido espacial sobre la superficie lunar."
+msgstr "A space match on the surface of the Moon."
+
+#: src/Stadium.cpp:95
+msgid "ESTADIO POLAR"
+msgstr "POLAR STADIUM"
+
+#: src/Stadium.cpp:95
+msgid "Pista de hielo: ¡cuidado, que se patina!"
+msgstr "Ice rink: watch out, it's slippery!"
+
+#: src/Stadium.cpp:104
+msgid "CIUDAD NOCTURNA"
+msgstr "NIGHT CITY"
+
+#: src/Stadium.cpp:104 src/Stadium.cpp:106
+msgid "Un nuevo escenario llegará pronto."
+msgstr "A new stadium is coming soon."
+
+#: src/Stadium.cpp:106
+msgid "PLAYA TROPICAL"
+msgstr "TROPICAL BEACH"
+
+#: src/ui/MatchHud.cpp:26
+#, c-format
+msgid "Salta para recoger: %s"
+msgstr "Jump to collect: %s"
+
+#: src/ui/MatchHud.cpp:49
+msgid "J1"
+msgstr "P1"
+
+#: src/ui/MatchHud.cpp:50
+msgid "J2"
+msgstr "P2"
+
+#: src/ui/MatchHud.cpp:65
+msgid "¡GOL DEL JUGADOR 1!"
+msgstr "PLAYER 1 SCORES!"
+
+#: src/ui/MatchHud.cpp:65
+msgid "¡GOL DEL JUGADOR 2!"
+msgstr "PLAYER 2 SCORES!"
+
+#: src/ui/PauseMenu.cpp:11
+msgid "CONTINUAR"
+msgstr "RESUME"
+
+#: src/ui/PauseMenu.cpp:12
+msgid "ABANDONA EL JUGADOR 1"
+msgstr "PLAYER 1 FORFEITS"
+
+#: src/ui/PauseMenu.cpp:13
+msgid "ABANDONA EL JUGADOR 2"
+msgstr "PLAYER 2 FORFEITS"
+
+#: src/ui/PauseMenu.cpp:87
+msgid "PAUSA"
+msgstr "PAUSED"
+
+#: src/ui/PauseMenu.cpp:88
+msgid "Quien abandona pierde el partido"
+msgstr "Whoever forfeits loses the match"
+
+#: src/ui/PauseMenu.cpp:96
+msgid "ESC: CONTINUAR    FLECHAS / W-S: ELEGIR    ENTER: ACEPTAR"
+msgstr "ESC: RESUME    ARROWS / W-S: CHOOSE    ENTER: ACCEPT"

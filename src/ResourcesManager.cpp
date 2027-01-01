@@ -141,6 +141,15 @@ const Texture2D& ResourcesManager::getPlayerTexture(int playerNumber)
     throw std::invalid_argument("El numero de jugador debe ser 1 o 2");
 }
 
+const Texture2D& ResourcesManager::getPlayerSheet(int playerNumber)
+{
+    if (playerNumber != 1 && playerNumber != 2)
+    {
+        throw std::invalid_argument("El numero de jugador debe ser 1 o 2");
+    }
+    return getTexture("sprites/player_" + std::to_string(playerNumber) + "_sheet.png");
+}
+
 bool ResourcesManager::isTextureCached(const std::string& textureFile) const
 {
     return textures.find(textureFile) != textures.end();

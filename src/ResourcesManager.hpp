@@ -25,7 +25,8 @@ public:
 
     const Font& getFont(const std::string& fontFile);             // Si ya esta en caché la devuelve, si no la carga y la guarda.
     const Texture2D& getTexture(const std::string& textureFile);  // Igual que getFont pero para texturas.
-    const Texture2D& getPlayerTexture(int playerNumber);          // Sprite del jugador 1 o 2 (lanza invalid_argument si no).
+    const Texture2D& getPlayerTexture(int playerNumber);          // Retrato del jugador 1 o 2 (lanza invalid_argument si no).
+    const Texture2D& getPlayerSheet(int playerNumber);            // Hoja con todos sus fotogramas.
 
     bool isTextureCached(const std::string& textureFile) const; // Para comprobar la caché (lo usan los tests).
     static std::string findAsset(const std::string& assetFile, const std::string& kind); // Ruta real de un recurso (lanza runtime_error si no existe).

@@ -9,6 +9,7 @@
 #include "Screen.hpp"
 #include "SoundManager.hpp"
 #include "ecs/MatchEntities.hpp"
+#include "systems/AnimationSystem.hpp"
 #include "systems/BallSystem.hpp"
 #include "systems/PlayerSystem.hpp"
 #include "systems/QuakeSystem.hpp"
@@ -90,6 +91,7 @@ void MainGameState::update(float deltaTime)
     const bool celebrating = goalBannerTimer > 0.0f;
     stadiumView.update(deltaTime, celebrating);
     QuakeSystem::update(registry, deltaTime);
+    AnimationSystem::update(registry, deltaTime);
     if (celebrating)
     {
         updateGoalBanner(deltaTime);

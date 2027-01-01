@@ -9,7 +9,7 @@ extern "C" {
     La clase Body (posición, velocidad y forma) se usa directamente como un componente más.
 
     Entidades del partido:
-      - Jugador:  Player + Body + Controls + PlayerIntent + Kick + Sprite
+      - Jugador:  Player + Body + Controls + PlayerIntent + Kick + PlayerAnimation + Sprite
       - Pelota:   Ball + Body (y Sprite en la original)
       - Portería: Goal + Body (el larguero) + GoalSprites
     El power-up y el suelo, la gravedad y los temblores son únicos en el partido, así que van en registry.ctx().
@@ -42,6 +42,14 @@ struct Kick
 {
     float timer = 0.0f;    // Tiempo que le queda al pie extendido
     float cooldown = 0.0f; // Tiempo que falta para poder volver a chutar
+};
+
+// Qué fotograma de la hoja de sprites se dibuja (ver AnimationSystem)
+struct PlayerAnimation
+{
+    int frame = 0;
+    float idleTime = 0.0f;    // Segundos, para la respiración
+    float runDistance = 0.0f; // Píxeles recorridos dentro del ciclo de carrera
 };
 
 struct Ball

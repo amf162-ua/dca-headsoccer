@@ -16,6 +16,7 @@ namespace
         registry.emplace<Controls>(entity, controls);
         registry.emplace<PlayerIntent>(entity);
         registry.emplace<Kick>(entity);
+        registry.emplace<PlayerAnimation>(entity);
 
         // ANIMATED: se mueve con el teclado, pero la pelota no lo empuja (invMass = 0)
         Body& body = registry.emplace<Body>(entity);
@@ -78,7 +79,7 @@ namespace MatchEntities
         ResourcesManager& resources = ResourcesManager::instance();
         for (auto [entity, player] : registry.view<const Player>().each())
         {
-            registry.emplace_or_replace<Sprite>(entity, resources.getPlayerTexture(player.number));
+            registry.emplace_or_replace<Sprite>(entity, resources.getPlayerSheet(player.number));
         }
         for (const entt::entity entity : registry.view<const Goal>())
         {
@@ -104,8 +105,8 @@ namespace MatchEntities
 
     void resetPositions(entt::registry& registry)
     {
-        for (auto [entity, player, body, kick, intent] :
-             registry.view<Player, Body, Kick, PlayerIntent>().each())
+        for (auto [entity, player, body, kick, intent, animation] :
+             registry.view<Player, Body, Kick, PlayerIntent, PlayerAnimation>().each())
         {
             // Las posiciones de Body son el CENTRO del cuerpo (esquina + mitad del tamaño)
             const float left = (player.number == 1) ? 100.0f : 830.0f;
@@ -115,6 +116,7 @@ namespace MatchEntities
             player.grounded = true;
             kick = {};
             intent = {};
+            animation = {};
         }
 
         const entt::entity extra = extraBall(registry);

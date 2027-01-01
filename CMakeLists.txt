@@ -128,6 +128,7 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
     add_game_test(ScreenTest           ScreenTest)
     add_game_test(CollisionTest        CollisionTest)
     add_game_test(GiantHeadTest        test_giant_head)
+    add_game_test(MatchSystemsTest     MatchSystemsTest)
 endif()
 
 # ==========================================

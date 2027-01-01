@@ -1,4 +1,4 @@
-name: Build & Release Debian (.deb)
+name: Build & Release (.deb, .exe y .zip)
 
 on:
   push:
@@ -7,10 +7,11 @@ on:
     branches: [ main ]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-and-package:
+  linux:
+    name: Linux (.deb)
     runs-on: ubuntu-24.04
 
     steps:
@@ -53,30 +54,124 @@ jobs:
           name: head-soccer-clash-deb-ubuntu-24.04
           path: dist/head-soccer-clash_*.deb
 
-      - name: Leer versión desde debian/changelog
-        id: version
-        if: github.ref == 'refs/heads/main'
-        run: |
-          FULL_VER=$(dpkg-parsechangelog -S Version)
-          UPSTREAM_VER=${FULL_VER%-*}
-          echo "tag=v${UPSTREAM_VER}" >> "$GITHUB_OUTPUT"
-          echo "deb_ver=${UPSTREAM_VER}" >> "$GITHUB_OUTPUT"
+  windows:
+    name: Windows (.exe y .zip)
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: msys2 {0}
 
-      - name: Comprobar si la release ya existe
-        id: check_tag
-        if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Instalar MSYS2 con MinGW, gettext y NSIS
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: git
+          pacboy: >-
+            gcc:p cmake:p ninja:p nsis:p mesa:p
+            gettext-runtime:p gettext-tools:p libiconv:p
+
+      - name: Compilar
         run: |
-          if git rev-parse "${{ steps.version.outputs.tag }}" >/dev/null 2>&1; then
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_TESTS=ON
+          grep "^Intl_LIBRARY:.*libintl.a" build/CMakeCache.txt # Sin gettext no seguimos
+          cmake --build build
+
+      # La máquina de GitHub no tiene tarjeta gráfica: se usa el OpenGL por software de Mesa
+      - name: Ejecutar tests (CTest)
+        run: |
+          cp "$MINGW_PREFIX/bin/opengl32.dll" build/bin/
+          GALLIUM_DRIVER=llvmpipe ctest --test-dir build --output-on-failure
+          rm build/bin/opengl32.dll
+
+      - name: Comprobar que el .exe solo usa DLLs de Windows
+        run: |
+          objdump -p build/bin/head-soccer-clash.exe | grep "DLL Name"
+          ! objdump -p build/bin/head-soccer-clash.exe | grep "DLL Name" |
+            grep -viE "(kernel32|user32|gdi32|shell32|winmm|advapi32|opengl32|api-ms-win-[a-z0-9-]+)\.dll"
+
+      - name: Generar instalador y .zip con CPack
+        run: |
+          mkdir -p dist
+          cd build
+          cpack
+          mv head-soccer-clash-*-win64.exe head-soccer-clash-*-win64.zip ../dist/
+
+      - name: Probar el instalador
+        shell: pwsh
+        run: |
+          $dir = "$env:ProgramFiles\Head Soccer Clash"
+          $installer = (Get-ChildItem dist\*.exe).FullName
+          $result = Start-Process $installer "/S" -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "El instalador ha fallado" }
+          foreach ($file in "head-soccer-clash.exe", "assets\sprites\ball.png", "locale\en\LC_MESSAGES\head-soccer-clash.mo") {
+            if (-not (Test-Path "$dir\$file")) { throw "Falta $file" }
+          }
+
+          # El juego instalado debe seguir abierto a los 5 segundos
+          $mingw = "${{ steps.msys2.outputs.msys2-location }}\ucrt64\bin"
+          Copy-Item "$mingw\opengl32.dll" $dir
+          $env:PATH = "$mingw;$env:PATH"
+          $env:GALLIUM_DRIVER = "llvmpipe"
+          $game = Start-Process "$dir\head-soccer-clash.exe" -PassThru
+          Start-Sleep 5
+          if ($game.HasExited) { throw "El juego se ha cerrado con el código $($game.ExitCode)" }
+          Stop-Process $game -Force
+          $game.WaitForExit()
+
+          Start-Process "$dir\Uninstall.exe" "/S" -Wait
+          Start-Sleep 5
+          if (Test-Path "$dir\head-soccer-clash.exe") { throw "El desinstalador no ha borrado el juego" }
+
+      - name: Subir instalador y .zip como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: head-soccer-clash-windows
+          path: dist/*
+
+  # Solo en main: publica los tres paquetes si la versión de debian/changelog es nueva
+  release:
+    name: Publicar release
+    if: github.ref == 'refs/heads/main'
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Leer versión y comprobar si la release ya existe
+        id: version
+        run: |
+          VERSION=$(sed -n '1s/.*(\(.*\)-[^-]*).*/\1/p' debian/changelog)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git rev-parse "v$VERSION" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Descargar los paquetes
+        if: steps.version.outputs.exists == 'false'
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
       - name: Crear nueva GitHub Release
-        if: github.ref == 'refs/heads/main' && steps.check_tag.outputs.exists == 'false'
+        if: steps.version.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          name: "Head Soccer Clash ${{ steps.version.outputs.deb_ver }}"
+          tag_name: v${{ steps.version.outputs.version }}
+          name: "Head Soccer Clash ${{ steps.version.outputs.version }}"
           generate_release_notes: true
-          files: dist/head-soccer-clash_*.deb
+          files: dist/*

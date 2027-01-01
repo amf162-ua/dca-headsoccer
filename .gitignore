@@ -36,7 +36,6 @@
 *.exe
 *.out
 *.app
-game
 
 # IDE settings
 .vscode/

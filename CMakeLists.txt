@@ -23,37 +23,37 @@ file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS "src/*.cpp")
 # ==========================================
 # CREACIÓN DEL EJECUTABLE Y ENLAZADO
 # ==========================================
-add_executable(game ${SOURCES})
+add_executable(head-soccer-clash ${SOURCES})
 
 if(MSVC)
-    target_compile_options(game PRIVATE /W4 /utf-8)
+    target_compile_options(head-soccer-clash PRIVATE /W4 /utf-8)
 else()
-    target_compile_options(game PRIVATE -Wall -Wextra -Wno-unused-parameter)
+    target_compile_options(head-soccer-clash PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
 
-target_include_directories(game PRIVATE
+target_include_directories(head-soccer-clash PRIVATE
     "${PROJECT_SOURCE_DIR}/src"
     "${PROJECT_SOURCE_DIR}/src/engine"
     "${PROJECT_SOURCE_DIR}/src/engine/debug"
     "${PROJECT_SOURCE_DIR}/src/engine/physics"
 )
 
-target_compile_definitions(game PRIVATE
+target_compile_definitions(head-soccer-clash PRIVATE
     GAME_INSTALL_DATA_DIR="${CMAKE_INSTALL_FULL_DATADIR}/head-soccer-clash"
 )
 
-add_custom_command(TARGET game POST_BUILD
+add_custom_command(TARGET head-soccer-clash POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${PROJECT_SOURCE_DIR}/assets"
-        "$<TARGET_FILE_DIR:game>/assets"
+        "$<TARGET_FILE_DIR:head-soccer-clash>/assets"
 )
 
 # Enlazado unificado: Raylib aporta sus cabeceras y librerías del sistema
-target_link_libraries(game PRIVATE raylib EnTT::EnTT)
+target_link_libraries(head-soccer-clash PRIVATE raylib EnTT::EnTT)
 
 if(EMSCRIPTEN)
-    set_target_properties(game PROPERTIES SUFFIX ".html")
-    target_link_options(game PRIVATE
+    set_target_properties(head-soccer-clash PROPERTIES SUFFIX ".html")
+    target_link_options(head-soccer-clash PRIVATE
         -sUSE_GLFW=3
         -sASYNCIFY
         -sALLOW_MEMORY_GROWTH=1
@@ -61,13 +61,13 @@ if(EMSCRIPTEN)
         "--shell-file=${raylib_SOURCE_DIR}/src/minshell.html"
     )
 elseif(MINGW)
-    target_link_options(game PRIVATE -static)
+    target_link_options(head-soccer-clash PRIVATE -static)
 endif()
 
 # ==========================================
 # REGLAS DE INSTALACIÓN (para .deb y make install)
 # ==========================================
-install(TARGETS game RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(TARGETS head-soccer-clash RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(DIRECTORY assets/
     DESTINATION "${CMAKE_INSTALL_DATADIR}/head-soccer-clash/assets"
 )
@@ -114,7 +114,7 @@ if(ENABLE_TESTS AND NOT EMSCRIPTEN)
         target_compile_options(${test_file} PRIVATE $<IF:$<CXX_COMPILER_ID:MSVC>,/UNDEBUG,-UNDEBUG>)
         # Se ejecutan en bin/<Config>, donde POST_BUILD ya copió assets/
         add_test(NAME ${test_name} COMMAND ${test_file}
-                 WORKING_DIRECTORY $<TARGET_FILE_DIR:game>)
+                 WORKING_DIRECTORY $<TARGET_FILE_DIR:head-soccer-clash>)
     endfunction()
 
     add_game_test(MatchRulesTest       MatchRulesTest)

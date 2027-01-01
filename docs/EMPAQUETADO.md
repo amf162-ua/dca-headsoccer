@@ -34,7 +34,7 @@ sistema durante la generación.
 dpkg-deb --info dist/headsoccer_1.0.0-1_amd64.deb
 dpkg-deb --contents dist/headsoccer_1.0.0-1_amd64.deb
 sudo apt install ./dist/headsoccer_1.0.0-1_amd64.deb
-game
+head-soccer-clash
 sudo apt remove headsoccer
 ```
 
@@ -42,7 +42,7 @@ Dentro del paquete:
 
 | Contenido | Ruta |
 |---|---|
-| Ejecutable | `/usr/bin/game` |
+| Ejecutable | `/usr/bin/head-soccer-clash` |
 | Recursos (sprites y fuentes) | `/usr/share/head-soccer-clash/assets` |
 | Lanzador del menú | `/usr/share/applications/head-soccer-clash.desktop` |
 | Icono | `/usr/share/icons/hicolor/scalable/apps/head-soccer-clash.svg` |

@@ -19,7 +19,7 @@ cmake -S . -B build
 cmake --build build
 ```
 
-El ejecutable queda en `build/bin/game`. CMake también instala el juego, la fuente, el icono y el lanzador de escritorio:
+El ejecutable queda en `build/bin/head-soccer-clash`. CMake también instala el juego, la fuente, el icono y el lanzador de escritorio:
 
 ```bash
 cmake --install build
@@ -29,7 +29,7 @@ cmake --install build
 
 ```bash
 make -j8
-./bin/game
+./bin/head-soccer-clash
 ```
 
 La primera vez, `make` clona Raylib 5.5 en `vendor/raylib-5.5/` (ignorada por
@@ -70,10 +70,10 @@ La primera configuración descarga y compila Raylib para la plataforma Web, porq
 
 | Fichero | Contenido |
 |---|---|
-| `game.html` | Página que carga el juego |
-| `game.js` | Código de arranque generado por Emscripten |
-| `game.wasm` | El juego compilado a WebAssembly |
-| `game.data` | La carpeta `assets/` empaquetada (fuentes, sprites) |
+| `head-soccer-clash.html` | Página que carga el juego |
+| `head-soccer-clash.js` | Código de arranque generado por Emscripten |
+| `head-soccer-clash.wasm` | El juego compilado a WebAssembly |
+| `head-soccer-clash.data` | La carpeta `assets/` empaquetada (fuentes, sprites) |
 
 El navegador no permite cargar el `.wasm` abriendo el `.html` directamente desde el disco, así que hay que servirlo con un servidor local:
 
@@ -82,4 +82,4 @@ cd build-web/bin
 python3 -m http.server 8000
 ```
 
-Y abrir <http://localhost:8000/game.html>. Para subirlo a Itch.io, renombra `game.html` a `index.html` y comprime los cuatro ficheros en un `.zip`.
+Y abrir <http://localhost:8000/head-soccer-clash.html>. Para subirlo a Itch.io, renombra `head-soccer-clash.html` a `index.html` y comprime los cuatro ficheros en un `.zip`.

@@ -43,8 +43,8 @@ jobs:
       - name: Probar instalación del .deb con apt
         run: |
           sudo apt-get install -y ./dist/head-soccer-clash_*.deb
-          which game
-          ldd /usr/bin/game
+          which head-soccer-clash
+          ldd /usr/bin/head-soccer-clash
 
       - name: Subir .deb como artefacto descargable
         uses: actions/upload-artifact@v4

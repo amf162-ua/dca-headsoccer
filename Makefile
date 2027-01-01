@@ -1,7 +1,7 @@
 # ==========================================
 # VARIABLES PRINCIPALES
 # ==========================================
-TARGET := bin/game
+TARGET := bin/head-soccer-clash
 
 USE_CCACHE ?= 1
 ifeq ($(USE_CCACHE),1)
@@ -50,7 +50,7 @@ DIST_DIR := dist
 # Las rutas coinciden con las de install() en CMakeLists.txt.
 APP_NAME := head-soccer-clash
 # Mismo nombre que el ejecutable de CMake y que Exec= del .desktop
-BIN_NAME ?= game
+BIN_NAME ?= $(APP_NAME)
 
 PREFIX  ?= /usr/local
 DESTDIR ?=

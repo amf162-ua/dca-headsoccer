@@ -26,7 +26,7 @@ cmake -S . -B build-mingw -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 cmake --build build-mingw --parallel 4
 ```
 
-El ejecutable queda en `build-mingw/bin/game.exe`. CMake copia la carpeta
+El ejecutable queda en `build-mingw/bin/head-soccer-clash.exe`. CMake copia la carpeta
 `assets` junto al ejecutable. El runtime de MinGW se enlaza estaticamente para
 que no sea necesario distribuir `libgcc`, `libstdc++` ni `libwinpthread`.
 
@@ -47,7 +47,7 @@ cmake -S . -B build-msvc -G "Visual Studio 17 2022" -A x64
 cmake --build build-msvc --config Release --parallel 4
 ```
 
-El ejecutable queda en `build-msvc/bin/Release/game.exe`. CMake descargara y
+El ejecutable queda en `build-msvc/bin/Release/head-soccer-clash.exe`. CMake descargara y
 compilara Raylib para MSVC durante la primera configuracion.
 
 ## Comprobacion realizada

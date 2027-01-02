@@ -79,6 +79,41 @@ namespace
         }
         return bounced;
     }
+
+    // Si los dos jugadores aprietan la pelota, separarla de uno la metería en el otro y acabaría
+    // saliendo por su espalda. En vez de eso sale hacia arriba, por el hueco que queda entre ellos.
+    bool escapeSqueeze(const entt::registry& registry, Body& ball)
+    {
+        const auto [entity1, entity2] = MatchEntities::players(registry);
+        const Body& body1 = registry.get<Body>(entity1);
+        const Body& body2 = registry.get<Body>(entity2);
+        const bool firstIsLeft = body1.getPosition().x < body2.getPosition().x;
+        const Body& left = firstIsLeft ? body1 : body2;
+        const Body& right = firstIsLeft ? body2 : body1;
+
+        const Vector2 position = ball.getPosition();
+        const bool between = position.x > left.getPosition().x && position.x < right.getPosition().x;
+        // Por encima de una cabeza ya no está atrapada: rebota como siempre
+        const bool belowHeads = position.y > left.getRect().y && position.y > right.getRect().y;
+        if (!between || !belowHeads)
+        {
+            return false;
+        }
+
+        // Está atrapada si, puesta en el centro del hueco, sigue tocando a los dos. No basta con mirar
+        // dónde está: rebota tan rápido entre ellos que puede meterse en uno sin llegar a tocar al otro.
+        Body centered = ball;
+        centered.getPosition().x = (left.getRect().x + left.getWidth() + right.getRect().x) / 2.0f;
+        if (!Collision::detectCircleAABB(centered, left).isColliding ||
+            !Collision::detectCircleAABB(centered, right).isColliding)
+        {
+            return false;
+        }
+
+        ball.getPosition().x = centered.getPosition().x;
+        ball.setVelocity(0.0f, GameConfig::SQUEEZE_SPEED * registry.ctx().get<Gravity>().jump);
+        return true;
+    }
 }
 
 namespace BallSystem
@@ -205,9 +240,12 @@ namespace BallSystem
             Body& ball = registry.get<Body>(entity);
 
             const Vector2 before = ball.getVelocity();
-            for (const entt::entity player : players)
+            if (!escapeSqueeze(registry, ball))
             {
-                collide(ball, registry.get<Body>(player), GameConfig::E_PLAYER);
+                for (const entt::entity player : players)
+                {
+                    collide(ball, registry.get<Body>(player), GameConfig::E_PLAYER);
+                }
             }
             SoundManager::instance().playBounce(impactSpeed(before, ball.getVelocity()));
 

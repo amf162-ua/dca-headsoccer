@@ -180,6 +180,50 @@ void testKicksTowardsRivalGoal()
     }
 }
 
+// Issue #43: con la pelota entre los dos, no puede salir por la espalda de ninguno
+void testBallDoesNotGoThroughPlayers()
+{
+    const StadiumInfo& lunar = Stadiums::get(StadiumId::Lunar);
+    const Gravity gravities[] = { {}, { lunar.gravityScale, lunar.jumpScale } };
+    // Empujan los dos, solo el Jugador 1 o solo el Jugador 2
+    const int directions[][2] = { { 1, -1 }, { 1, 0 }, { 0, -1 } };
+
+    for (const Gravity& gravity : gravities)
+    for (const auto& direction : directions)
+    for (const float height : { 0.0f, 30.0f, 60.0f })
+    for (float ballX = 500.0f; ballX <= 580.0f; ballX += 4.0f)
+    for (const bool kicking : { false, true })
+    {
+        entt::registry registry;
+        MatchEntities::create(registry, false, false, gravity);
+        const entt::entity p1 = player(registry, 1);
+        const entt::entity p2 = player(registry, 2);
+        Body& body1 = registry.get<Body>(p1);
+        Body& body2 = registry.get<Body>(p2);
+        Body& ball = registry.get<Body>(MatchEntities::mainBall(registry));
+        body1.getPosition().x = 450.0f;
+        body2.getPosition().x = 630.0f;
+        ball.setPosition(ballX, PhysicsGeometry::groundY - ball.getRadius() - height);
+
+        bool escaped = false;
+        for (int frame = 0; frame < 90 && !escaped; ++frame)
+        {
+            registry.get<PlayerIntent>(p1) = { direction[0], false, kicking };
+            registry.get<PlayerIntent>(p2) = { direction[1], false, kicking };
+            PlayerSystem::applyIntents(registry, FRAME);
+            PlayerSystem::move(registry, FRAME);
+            BallSystem::move(registry, FRAME);
+            BallSystem::hitWithPlayers(registry);
+
+            // Por encima de las cabezas sí puede pasar al otro lado
+            const Vector2 position = ball.getPosition();
+            escaped = position.y < body1.getRect().y;
+            assert(escaped || (position.x > body1.getPosition().x && position.x < body2.getPosition().x));
+        }
+        assert(escaped); // Y no se queda atrapada
+    }
+}
+
 void testGoals()
 {
     entt::registry registry;
@@ -212,6 +256,7 @@ int main()
     testGiantHeadKeepsFeetOnGround();
     testPlayersDoNotOverlap();
     testKicksTowardsRivalGoal();
+    testBallDoesNotGoThroughPlayers();
     testGoals();
     testBallDoesNotRestOnCrossbar();
     std::cout << "Pruebas de los sistemas del partido superadas." << std::endl;

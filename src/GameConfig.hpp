@@ -22,6 +22,7 @@ namespace GameConfig
     // Pelota
     constexpr float BALL_FRICTION = 120.0f;
     constexpr float CROSSBAR_PUSH = 120.0f; // Empujón si la pelota se queda parada en el larguero
+    constexpr float SQUEEZE_SPEED = -420.0f; // Salto de la pelota cuando la aprietan entre los dos jugadores
 
     // Restitución (e) de cada choque: 1 = rebote perfecto, 0 = no rebota
     constexpr float E_GROUND = 0.6f;

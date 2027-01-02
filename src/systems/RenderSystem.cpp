@@ -168,9 +168,22 @@ namespace
         DrawCircleV(position, r * 0.34f, { 255, 235, 255, 255 });
         DrawCircleLinesV(position, r, { 255, 110, 235, 255 });
     }
+}
 
-    void renderBalls(const entt::registry& registry, const PowerUp& powerUp, bool plasmaBall)
+namespace RenderSystem
+{
+    void render(const entt::registry& registry)
     {
+        const PowerUp& powerUp = registry.ctx().get<PowerUp>();
+        renderGoals(registry);
+        renderPowerUp(powerUp);
+        renderKickEffects(registry, powerUp); // Detrás del jugador, para no tapar la bota
+        renderPlayers(registry, powerUp);
+    }
+
+    void renderBalls(const entt::registry& registry, bool plasmaBall)
+    {
+        const PowerUp& powerUp = registry.ctx().get<PowerUp>();
         const entt::entity original = MatchEntities::mainBall(registry);
         const Texture2D& texture = registry.get<Sprite>(original).texture;
 
@@ -199,18 +212,5 @@ namespace
             DrawCircleV(extraBody.getPosition(), extraBody.getRadius() + 3.0f, ORANGE);
             renderBall(extraBody, WHITE);
         }
-    }
-}
-
-namespace RenderSystem
-{
-    void render(const entt::registry& registry, bool plasmaBall)
-    {
-        const PowerUp& powerUp = registry.ctx().get<PowerUp>();
-        renderGoals(registry);
-        renderPowerUp(powerUp);
-        renderKickEffects(registry, powerUp); // Detrás del jugador, para no tapar la bota
-        renderPlayers(registry, powerUp);
-        renderBalls(registry, powerUp, plasmaBall);
     }
 }

@@ -178,12 +178,13 @@ void MainGameState::render()
     const Quake& quake = registry.ctx().get<Quake>();
     Screen::pushOffset(QuakeSystem::offset(quake));
     stadiumView.renderField(QuakeSystem::intensity(quake));
-    RenderSystem::render(registry, stadium == StadiumId::Lunar);
+    RenderSystem::render(registry);
     Screen::popOffset();
 
     stadiumView.renderForeground();
     MatchHud::render(rules, registry.ctx().get<PowerUp>(), accent);
     Screen::pushOffset(QuakeSystem::offset(quake));
+    RenderSystem::renderBalls(registry, stadium == StadiumId::Lunar);
     debug.render(registry, lastDeltaTime);
     Screen::popOffset();
 

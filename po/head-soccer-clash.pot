@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:55+0100\n"
+"POT-Creation-Date: 2027-01-02 12:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -49,23 +49,31 @@ msgstr ""
 msgid "R: REVANCHA      M: MENÚ"
 msgstr ""
 
-#: src/MenuState.cpp:171
+#: src/I18n.cpp:119
+msgid "es"
+msgstr ""
+
+#: src/MenuState.cpp:174
 msgid "DISPONIBLE"
 msgstr ""
 
-#: src/MenuState.cpp:171 src/MenuState.cpp:298
+#: src/MenuState.cpp:174 src/MenuState.cpp:320
 msgid "PRÓXIMAMENTE"
 msgstr ""
 
-#: src/MenuState.cpp:260
+#: src/MenuState.cpp:278
+msgid "L: ESPAÑOL"
+msgstr ""
+
+#: src/MenuState.cpp:282
 msgid "SELECCIONA TU CANCHA"
 msgstr ""
 
-#: src/MenuState.cpp:294
+#: src/MenuState.cpp:316
 msgid "JUGAR"
 msgstr ""
 
-#: src/MenuState.cpp:301
+#: src/MenuState.cpp:323
 msgid "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR"
 msgstr ""
 

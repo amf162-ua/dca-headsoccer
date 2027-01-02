@@ -93,14 +93,16 @@ Algunos abren una ventana. En una máquina sin pantalla, se ejecutan con `xvfb-r
 
 ## Idiomas
 
-El juego usa el idioma del sistema. Para probar otro:
+El juego usa el idioma del sistema. Se cambia en el menú, con el botón de arriba a la derecha o
+la tecla **L**. También se puede elegir al abrirlo:
 
 ```bash
 LANGUAGE=en ./build/bin/head-soccer-clash
 ```
 
-En PowerShell: `$env:LANGUAGE = "en"` antes de ejecutarlo. En Linux, gettext no traduce
-si el sistema está en el idioma `C` o `C.UTF-8`.
+En PowerShell: `$env:LANGUAGE = "en"` antes de ejecutarlo. En Linux, gettext necesita
+que haya algún idioma instalado además de los genéricos `C` y `C.UTF-8`. Si no, el juego sale en
+español y el botón no aparece. Se instala con `sudo locale-gen es_ES.UTF-8`.
 
 Para añadir un texto, escríbelo como `_("texto")` en el código, ejecuta
 `scripts/update-po.sh` y rellena los `msgstr` vacíos de `po/en.po` y `po/es.po`.

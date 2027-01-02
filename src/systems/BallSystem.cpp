@@ -43,6 +43,14 @@ namespace
             bounced = true;
         }
 
+        // Techo: el borde de arriba de la pantalla
+        if (position.y - radius < 0.0f)
+        {
+            position.y = radius;
+            velocity.y = std::fabs(velocity.y) * GameConfig::E_CEILING;
+            bounced = true;
+        }
+
         // Paredes laterales: solo por encima del larguero
         if (position.x - radius <= 0.0f && position.y < GameConfig::GOAL_TOP)
         {
@@ -141,7 +149,8 @@ namespace BallSystem
     StepResult step(const entt::registry& registry, Body& ball, float deltaTime)
     {
         Physics physics;
-        physics.Gravity(ball.getVelocity().y, deltaTime, registry.ctx().get<Gravity>().scale);
+        const float extraGravity = (ball.getPosition().y < GameConfig::HIGH_ZONE) ? GameConfig::HIGH_GRAVITY : 1.0f;
+        physics.Gravity(ball.getVelocity().y, deltaTime, registry.ctx().get<Gravity>().scale * extraGravity);
         physics.ApplyFriction(ball.getVelocity().x, GameConfig::BALL_FRICTION, deltaTime);
         physics.Integrate(ball, deltaTime);
 

@@ -236,6 +236,30 @@ void testGoals()
     assert(BallSystem::findScorer(registry) == 1);
 }
 
+// Por muy fuerte que salga hacia arriba, la pelota se sigue viendo y vuelve pronto
+void testBallStaysOnScreen()
+{
+    const StadiumInfo& lunar = Stadiums::get(StadiumId::Lunar);
+    const Gravity gravities[] = { {}, { lunar.gravityScale, lunar.jumpScale } };
+    for (const Gravity& gravity : gravities)
+    for (const float speed : { 500.0f, 1000.0f, 2500.0f })
+    {
+        entt::registry registry;
+        MatchEntities::create(registry, false, false, gravity);
+        Body& ball = registry.get<Body>(MatchEntities::mainBall(registry));
+        ball.setVelocity(0.0f, -speed);
+
+        float highTime = 0.0f;
+        for (int frame = 0; frame < 300; ++frame)
+        {
+            BallSystem::move(registry, FRAME);
+            assert(ball.getPosition().y >= ball.getRadius());
+            highTime += (ball.getPosition().y < GameConfig::HIGH_ZONE) ? FRAME : 0.0f;
+        }
+        assert(highTime < 1.5f);
+    }
+}
+
 void testBallDoesNotRestOnCrossbar()
 {
     entt::registry registry;
@@ -258,6 +282,7 @@ int main()
     testKicksTowardsRivalGoal();
     testBallDoesNotGoThroughPlayers();
     testGoals();
+    testBallStaysOnScreen();
     testBallDoesNotRestOnCrossbar();
     std::cout << "Pruebas de los sistemas del partido superadas." << std::endl;
     return 0;

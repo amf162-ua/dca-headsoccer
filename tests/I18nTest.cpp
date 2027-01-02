@@ -60,6 +60,23 @@ int main()
     assert(is("texto sin traducir", "texto sin traducir"));
     assert(is("", ""));                           // Y no la cabecera del .po
 
+    // Cambio de idioma con el juego abierto, en los dos sentidos
+    assert(I18n::canChangeLanguage());
+    assert(std::strcmp(I18n::language(), "en") == 0);
+    I18n::setLanguage("es");
+    assert(std::strcmp(I18n::language(), "es") == 0);
+    assert(is("JUGAR", "JUGAR"));
+    I18n::setLanguage("en");
+    assert(std::strcmp(I18n::language(), "en") == 0);
+    assert(is("JUGAR", "PLAY"));
+
+#ifndef _WIN32
+    // Aunque el sistema esté en el idioma genérico, se usa otro que esté instalado
+    setVariable("LC_ALL", "C");
+    I18n::init();
+    assert(is("JUGAR", "PLAY"));
+#endif
+
     std::cout << "Pruebas de traducciones superadas." << std::endl;
     return 0;
 }

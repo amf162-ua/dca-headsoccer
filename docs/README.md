@@ -23,7 +23,7 @@ instalador `.exe` o el `.zip` de la página de releases.
 | Saltar | W | Flecha arriba |
 | Chutar | Espacio | L |
 
-**Esc** abre el menú de pausa, **F11** cambia a pantalla completa y **F1** activa el
+En el menú, **L** cambia el idioma. **Esc** abre el menú de pausa, **F11** cambia a pantalla completa y **F1** activa el
 modo depuración (con **F2** se ve la trayectoria prevista de la pelota).
 
 ## Documentación

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: head-soccer-clash 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 19:55+0100\n"
+"POT-Creation-Date: 2027-01-02 12:54+0100\n"
 "PO-Revision-Date: 2026-12-28 11:44+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -46,23 +46,31 @@ msgstr "MENU"
 msgid "R: REVANCHA      M: MENÚ"
 msgstr "R: REMATCH      M: MENU"
 
-#: src/MenuState.cpp:171
+#: src/I18n.cpp:119
+msgid "es"
+msgstr "en"
+
+#: src/MenuState.cpp:174
 msgid "DISPONIBLE"
 msgstr "AVAILABLE"
 
-#: src/MenuState.cpp:171 src/MenuState.cpp:298
+#: src/MenuState.cpp:174 src/MenuState.cpp:320
 msgid "PRÓXIMAMENTE"
 msgstr "COMING SOON"
 
-#: src/MenuState.cpp:260
+#: src/MenuState.cpp:278
+msgid "L: ESPAÑOL"
+msgstr "L: ENGLISH"
+
+#: src/MenuState.cpp:282
 msgid "SELECCIONA TU CANCHA"
 msgstr "CHOOSE YOUR PITCH"
 
-#: src/MenuState.cpp:294
+#: src/MenuState.cpp:316
 msgid "JUGAR"
 msgstr "PLAY"
 
-#: src/MenuState.cpp:301
+#: src/MenuState.cpp:323
 msgid "FLECHAS / A-D: ELEGIR     ENTER: JUGAR     RATÓN: NAVEGAR"
 msgstr "ARROWS / A-D: CHOOSE     ENTER: PLAY     MOUSE: NAVIGATE"
 

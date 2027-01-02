@@ -8,6 +8,7 @@
 #include <Theme.hpp>
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <memory>
 #include <I18n.hpp>
 
@@ -20,6 +21,7 @@ namespace
     constexpr Rectangle START_BUTTON = {390.0f, 558.0f, 300.0f, 58.0f};
     constexpr Rectangle LEFT_BUTTON = {20.0f, 311.0f, 76.0f, 82.0f};
     constexpr Rectangle RIGHT_BUTTON = {984.0f, 311.0f, 76.0f, 82.0f};
+    constexpr Rectangle LANGUAGE_BUTTON = {876.0f, 20.0f, 184.0f, 46.0f};
 
     Rectangle getCardBounds(int mapIndex, float position)
     {
@@ -45,6 +47,7 @@ MenuState::MenuState()
 void MenuState::init()
 {
     SoundManager::instance().stopCrowd();
+    showLanguageButton = I18n::canChangeLanguage();
 
     // Cargamos una vez las miniaturas de los estadios que tienen sprites propios
     previewBackgrounds.assign(MAP_COUNT, Texture2D{});
@@ -179,6 +182,12 @@ void MenuState::drawMapCard(int mapIndex, float position) const
     }
 }
 
+void MenuState::changeLanguage()
+{
+    I18n::setLanguage(std::strcmp(I18n::language(), "es") == 0 ? "en" : "es");
+    SoundManager::instance().play(SoundId::MenuSelect);
+}
+
 void MenuState::handleInput()
 {
     const int previousMap = selectedMap;
@@ -193,6 +202,13 @@ void MenuState::handleInput()
     }
 
     const Vector2 mouse = Screen::mousePosition();
+    if (showLanguageButton &&
+        (IsKeyPressed(KEY_L) ||
+         (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && CheckCollisionPointRec(mouse, LANGUAGE_BUTTON))))
+    {
+        changeLanguage();
+    }
+
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         if (CheckCollisionPointRec(mouse, LEFT_BUTTON))
@@ -254,6 +270,12 @@ void MenuState::render()
     for (int y = 30; y < 720; y += 86)
     {
         DrawLine(0, y, 1080, y, Fade(SKYBLUE, 0.07f));
+    }
+
+    if (showLanguageButton)
+    {
+        // El nombre del idioma actual
+        Theme::button(LANGUAGE_BUTTON, _("L: ESPAÑOL"), selected.accent, false);
     }
 
     Theme::textCentered("HEAD SOCCER CLASH", SCREEN_CENTER_X, 36.0f, 92.0f, Theme::TEXT);

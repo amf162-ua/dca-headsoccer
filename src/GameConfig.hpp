@@ -24,9 +24,14 @@ namespace GameConfig
     constexpr float CROSSBAR_PUSH = 120.0f; // Empujón si la pelota se queda parada en el larguero
     constexpr float SQUEEZE_SPEED = -420.0f; // Salto de la pelota cuando la aprietan entre los dos jugadores
 
+    // Cerca del borde de arriba la pelota pesa más y hay un techo: así siempre se ve y vuelve antes al juego
+    constexpr float HIGH_ZONE = 200.0f;     // Altura de la pantalla desde la que pesa más (píxeles)
+    constexpr float HIGH_GRAVITY = 2.5f;    // Veces la gravedad del estadio
+
     // Restitución (e) de cada choque: 1 = rebote perfecto, 0 = no rebota
     constexpr float E_GROUND = 0.6f;
     constexpr float E_WALL = 0.7f;
+    constexpr float E_CEILING = 0.3f; // Flojo: la pelota cae, no sale disparada hacia abajo
     constexpr float E_CROSSBAR = 0.8f;
     constexpr float E_PLAYER = 0.8f;
     constexpr float E_BALLS = 0.8f; // Entre las dos pelotas del Multibalón

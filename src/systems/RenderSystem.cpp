@@ -172,19 +172,23 @@ namespace
     void renderBalls(const entt::registry& registry, const PowerUp& powerUp, bool plasmaBall)
     {
         const entt::entity original = MatchEntities::mainBall(registry);
-        const auto [body, sprite] = registry.get<const Body, const Sprite>(original);
+        const Texture2D& texture = registry.get<Sprite>(original).texture;
+
+        // Los power-ups añaden un borde de color, pero no cambian el tipo de pelota del estadio
+        const auto renderBall = [&](const Body& ball, Color tint)
+        {
+            plasmaBall ? renderPlasmaBall(ball) : renderBallSprite(ball, texture, tint);
+        };
+
+        const Body& body = registry.get<Body>(original);
         if (powerUp.isActive(PowerUpType::SlowBall))
         {
             DrawCircleV(body.getPosition(), body.getRadius() + 3.0f, Fade(VIOLET, 0.6f));
-            renderBallSprite(body, sprite.texture, { 205, 165, 255, 255 }); // Pelota lenta: teñida de violeta
-        }
-        else if (plasmaBall)
-        {
-            renderPlasmaBall(body);
+            renderBall(body, { 205, 165, 255, 255 }); // Pelota lenta: teñida de violeta
         }
         else
         {
-            renderBallSprite(body, sprite.texture, WHITE);
+            renderBall(body, WHITE);
         }
 
         const entt::entity extra = MatchEntities::extraBall(registry);
@@ -193,7 +197,7 @@ namespace
             // El borde naranja la distingue de la pelota original
             const Body& extraBody = registry.get<Body>(extra);
             DrawCircleV(extraBody.getPosition(), extraBody.getRadius() + 3.0f, ORANGE);
-            renderBallSprite(extraBody, sprite.texture, WHITE);
+            renderBall(extraBody, WHITE);
         }
     }
 }
